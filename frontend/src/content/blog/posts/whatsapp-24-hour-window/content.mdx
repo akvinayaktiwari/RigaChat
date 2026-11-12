@@ -1,0 +1,119 @@
+{/*
+  Every platform rule here is from Meta's developer documentation, read on
+  2026-11-28 and linked inline:
+    send-messages (what opens and resets the window, templates only outside it,
+      opt-in reminder)
+    templates/overview (templates are the only messages allowed outside a
+      window; three categories; review up to 24 hours)
+    pricing (service messages = any non-template message; 1,000 free per
+      number per month and charging from 1 October 2026; utility templates in
+      an open window charged from 1 October 2026; the free entry point window
+      of up to 7 days after a Click to WhatsApp ad, mobile apps only)
+    templates/components (a quick-reply tap messages the business)
+    templates/marketing-templates/per-user-limits (marketing messages inside an
+      open window do not count towards the per-user limit)
+  No rate figures are quoted: they vary by country and change.
+
+  The Business app section claims nothing about the app's own behaviour:
+  WhatsApp's help pages render client-side and could not be read (same reason
+  the app-vs-API post gives).
+
+  Overlap: whatsapp-business-app-vs-api has a short window section and the
+  pricing table; this post is the deep version of the window only and links
+  there for pricing. facebook-lead-ads-whatsapp-auto-reply covers the first
+  template to a form lead; linked, not repeated.
+
+  Product claims, checked in backend/src on 2026-11-28:
+    journey-executor-service.ts: a send step sends free text while the lead's
+      window is open and the step's approved template when it is shut; with no
+      template named it does not send. Opted-out leads are
+      never messaged.
+    whatsapp-inbound-activity-repository.ts: the window is tracked from the
+      lead's last inbound message.
+    types/index.ts AwaitReplyStep: "wait for their reply" times out at 24
+      hours, the window, then takes the no-reply branch.
+    journey-reply-service.ts: STOP, unsubscribe and similar whole-message
+      replies opt the lead out.
+    lib/whatsapp-templates.ts: lead alerts to the client are templates
+      (lead_notification_1/_2) because they are business-initiated.
+  Sending runs through the client's own WhatsApp Business API account
+  (Gupshup today, as /features/whatsapp/ says).
+*/}
+
+The WhatsApp 24-hour customer service window is the period after a customer messages or calls your WhatsApp Business number during which you may reply with ordinary, free-form messages. Each new message from them restarts the 24 hours. Once it lapses, the only thing you can send is a template message that Meta has approved in advance.
+
+The rule comes from Meta’s documentation for the WhatsApp Business Platform, the API that business software sends through. It decides how every automated reply, follow-up and reminder on WhatsApp has to be built.
+
+## How does the 24-hour window work?
+
+A customer’s message or call starts a 24-hour timer, and another message or call from them resets it. Meta’s [sending messages documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) puts it plainly: “When a WhatsApp user messages you or calls you, a 24-hour timer called a customer service window starts,” and “if the user messages or calls you again before the timer expires, the timer resets to 24 hours.”
+
+Three details matter in practice:
+
+- **Only the customer opens it.** Nothing your business sends starts or extends the window. A message you send at hour 23 does not buy you another day.
+- **A button tap counts.** A quick-reply button in a template “will immediately message you with the specified text string when tapped,” according to Meta’s [template components page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/components). A tap is a message from the customer, so it opens or resets the window.
+- **Opt-in still applies.** The same page reminds businesses that they “can only send messages to WhatsApp users who have opted in to receiving messages from you.” An open window is not a substitute for permission.
+
+## What can you send inside the window?
+
+Anything that is not a template, which Meta calls a service message. Meta’s [pricing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) defines a service message as “any non-template message” sent in an open window. That is the free-form conversation a customer expects: answering their question, sending a photo or a document, asking a follow-up question in your own words.
+
+You can also send templates inside the window. Most businesses do not need to, because a free-form reply reads better and needs no approval.
+
+## What can you send outside the window?
+
+Only approved template messages. Meta’s [templates overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview) says template messages “are the only type of message that can be sent to WhatsApp users outside of a customer service window.” Each template belongs to one of three categories:
+
+| Category | What it is for | Typical use with leads |
+| --- | --- | --- |
+| Marketing | Promotion, offers, re-engaging someone | A nudge to a lead who went quiet |
+| Utility | Updates triggered by something the user did or asked for | Confirming a booked appointment |
+| Authentication | One-time passcodes | Not used for lead follow-up |
+
+A template is submitted to Meta, reviewed (Meta says review can take up to 24 hours) and only then usable. [How to get a WhatsApp template approved](/blog/whatsapp-message-template-approval/) covers categories, review and the common reasons for rejection.
+
+<Callout title="Why it works in testing and fails with real leads" tone="warning">
+  When you test an automation, you usually message the number first, so a window is open and plain text goes through. A real lead from a form or an ad has sent you nothing on WhatsApp, so the same plain-text message is refused. Test from a phone that has never messaged the business.
+</Callout>
+
+## Which messages usually fall outside the window?
+
+More of them than people expect. Any message your business starts, rather than answers, is outside unless the customer wrote in the last 24 hours.
+
+1. **The first message to a new lead** from a website form, a Facebook lead ad or a phone enquiry. They have not messaged you on WhatsApp, so no window exists. [Auto-replying to Facebook lead ads on WhatsApp](/blog/facebook-lead-ads-whatsapp-auto-reply/) walks through that first template.
+2. **A follow-up a day or more later** to a lead who stopped replying.
+3. **Appointment reminders** sent the day before a booking.
+4. **Alerts to your own team**, such as a new-lead notification to the owner’s phone. The software is starting that conversation too.
+
+The messages that fall inside are replies: the customer asked something, and you answered within a day.
+
+## Do messages inside the window cost money?
+
+Since 1 October 2026, some do. Meta charges per delivered message from a business, by category and the recipient’s country. Its [pricing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) sets out two changes that took effect that day:
+
+- **Service messages** were free from 1 November 2024. Now each business phone number gets 1,000 free delivered service messages a month, unused ones do not roll over, and Meta charges from the 1,001st.
+- **Utility templates sent in an open window**, which had been free since 1 July 2025, are charged again.
+
+Messages from customers to you remain free. One exception runs the other way: when someone messages you from a Click to WhatsApp ad on the Android or iOS app and you reply within the customer service window, a free entry point window opens for up to 7 days, and Meta does not charge for the messages you deliver in it (with an exception for messages from Meta’s own Business Agent). For a side-by-side of all categories, see [WhatsApp Business app vs API](/blog/whatsapp-business-app-vs-api/).
+
+## How should you plan follow-ups around the window?
+
+Treat the window as the boundary where your options change, and design each step for the side of it it will land on.
+
+- **Make the first template easy to answer.** One question with quick-reply buttons turns a single tap into an open window, and everything after that can be a normal conversation.
+- **Reply inside the window while you can.** A lead who answered at 9pm has until 9pm tomorrow for your free-form answer. After that, you are back to a template.
+- **Have a template ready for every step that fires on a timer.** A nudge after a day of silence or a reminder before a visit lands outside the window almost by definition.
+- **Stop when asked.** Meta’s [opt-in guidance](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in) asks businesses to tell people how to opt out and to honour it.
+- **Watch marketing templates.** Meta may limit how many marketing templates one person receives from businesses; marketing messages inside an open window do not count towards that [per-user limit](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits/), another reason to earn a reply early.
+
+## Does the WhatsApp Business app have a 24-hour window?
+
+The rules in this post are from Meta’s documentation for the WhatsApp Business Platform, the API that software sends through. A person typing in the WhatsApp Business app on their own phone is not sending through the API, so they apply to automated and CRM-connected messaging. If you are deciding between the two, the [app vs API comparison](/blog/whatsapp-business-app-vs-api/) covers what each can do.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI sends WhatsApp messages through your own WhatsApp Business API account, through Gupshup today, and tracks each lead’s window from the last message they sent. In a follow-up journey, a send step uses free text while the lead’s window is open and switches to the step’s approved template when it has closed. A “wait for their reply” step waits up to 24 hours, the length of the window, then takes the no-reply path. A lead who replies STOP or unsubscribe is opted out and not messaged again. New-lead alerts to your own number are sent as templates for the same reason. More on [WhatsApp in Vyostra AI](/features/whatsapp/).
+
+  **Limits:** Vyostra AI cannot send free text outside the window or get around Meta’s rules. A step outside the window sends only if it names a template that Meta has approved on your account; otherwise that message is not sent. Meta’s per-message charges apply as described above.
+</div>
