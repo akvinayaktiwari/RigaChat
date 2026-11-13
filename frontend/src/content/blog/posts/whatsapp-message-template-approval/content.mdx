@@ -1,0 +1,126 @@
+{/*
+  Every rule here is from Meta's developer documentation, read on 2026-11-28
+  and linked inline:
+    templates/overview (templates the only messages outside a window; three
+      categories; automatic review; review up to 24 hours; statuses; paused
+      definition)
+    templates/template-review (automated + manual review; up to 24 hours;
+      notifications; sample values; the rejection reasons listed; edit and
+      resubmit or appeal; appeals decided within 24 hours; duplicate rule)
+    templates/template-categorization (category definitions; mixed content is
+      marketing; utility submitted but judged marketing is approved as
+      marketing since 9 April 2025; later utility-to-marketing updates with a
+      day's notice; category review requests)
+    templates/template-pausing (lowest quality rating; 3 hours, 6 hours, then
+      disabled)
+    templates/components (1,024-character body; 60-character header and
+      footer; up to 10 buttons; 25-character labels; button grouping)
+  No price is quoted.
+
+  Worked examples are real templates from backend/src/lib/whatsapp-templates.ts:
+    lead_welcome_qualify_1: submitted UTILITY, approved MARKETING (2026-08-15,
+      recorded in the file), and _2 was then submitted as MARKETING.
+    site_visit_reminder_1: needs a closing sentence because a body ending in a
+      variable is rejected (matches Meta's "dangling parameters" rule).
+    lead_handoff_alert_2: written with fewer variables and a static button
+      after _1 sat in review for about a day while others on the same account
+      cleared quickly. Stated as our experience, not as Meta's rule: Meta
+      publishes no reason for slow reviews.
+    connection_test_1: wording reusing Meta's own sample text was rejected;
+      stated as our experience alongside Meta's published duplicate rule.
+  The rupee buttons on lead_welcome_qualify_2 are left out: this is a global
+  post, and the example does not need them.
+
+  Product claim (closing block): the prebuilt real estate journey
+  (lib/journey-templates/real-estate-lead-qualification.ts) names
+  lead_welcome_qualify_2 and lead_followup_nudge_2; a send step outside the
+  window uses its named template (services/journey-executor-service.ts).
+  Template submission from the dashboard is NOT claimed: it exists only for
+  Meta Direct connections, which are not open to clients yet.
+*/}
+
+A WhatsApp message template is a message you write once, submit to Meta, and may only send after Meta approves it. Templates are the only messages a business can send outside the 24-hour customer service window. To get one approved, pick the category that honestly fits, give sample values for every variable, keep variables away from the start and end of the body, and keep the wording plain.
+
+This post covers how categories and review work, why templates get rejected, and real templates we submitted for lead follow-up, including what happened to them.
+
+## Why do you need a WhatsApp template at all?
+
+Because most messages a business starts fall outside the customer service window. Meta’s [templates overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview) says template messages “are the only type of message that can be sent to WhatsApp users outside of a customer service window.” That covers the first message to a new lead, a nudge a day later, a reminder before an appointment and an alert to your own team. [The 24-hour window, explained](/blog/whatsapp-24-hour-window/) sets out when a window is open.
+
+## What are the WhatsApp template categories?
+
+Three: marketing, utility and authentication. Every template must be one of them, and the category decides what you may write and what Meta charges. Definitions from Meta’s [categorization page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization):
+
+| Category | Meta’s description | Lead follow-up example |
+| --- | --- | --- |
+| Utility | “Typically triggered by a user action or request”; must be non-promotional and specific to, requested by or essential to the user | Confirming a visit the lead booked |
+| Marketing | “The most flexible”: awareness, sales, retargeting, relationships. Mixed or unclear content also counts as marketing | A welcome that asks a qualifying question; a nudge to a quiet lead |
+| Authentication | Verifying identity with a one-time passcode; the most restrictive | Not used for lead follow-up |
+
+The rule that catches most people is mixed content. A utility message with a promotion added, such as a booking confirmation that also mentions a discount, is a marketing template.
+
+### Can Meta change the category you chose?
+
+Yes. Since 9 April 2025, if you submit a template as utility and Meta decides it is marketing, “the template is approved as MARKETING.” Meta can also move an approved template from utility to marketing later, normally with a day’s notice. You can request a review of the category in Business Support.
+
+Our own example: we submitted this welcome message for new property leads as utility, reasoning that it answered an enquiry the lead had made.
+
+> Hi `{{1}}`, thanks for your interest in `{{2}}`. To point you to the right property, could you tell me your budget range and which area you’re considering?
+
+Meta approved it as marketing. It asks a stranger a qualifying question, which is re-engagement rather than a service they requested. Our next version went in as marketing from the start. If a template exists to start a sales conversation, expect marketing, and budget for it.
+
+## How does template review work?
+
+Meta reviews each template when you create or edit it, using automated systems and manual review. According to the [template review page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review):
+
+1. You submit the template with a sample value for every variable.
+2. A decision can take up to 24 hours.
+3. You are notified in WhatsApp Manager, by email to Business Suite admins, and by a `message_template_status_change` webhook.
+4. An approved template shows as Active - Quality pending and can be sent at once.
+5. A rejected template can be edited and resubmitted, or appealed. Appeals must include a sample and are decided within 24 hours.
+
+In our experience most templates cleared quickly, but one alert template sat in review for about a day while others on the same account went through. We wrote a simpler fallback with fewer variables and a fixed link button, and submitted both. If a template blocks a launch, submit a plainer alternative alongside it.
+
+## Why do WhatsApp templates get rejected?
+
+Mostly for formatting, which is the easiest thing to fix. Meta’s [review page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review) lists these common reasons:
+
+| Rejection reason | How to fix it |
+| --- | --- |
+| Variables missing, or curly braces mismatched | Write each one exactly as `{{1}}`, `{{2}}` |
+| Variables out of sequence, such as 1, 2, 5, 4 | Number them in order |
+| Special characters such as #, $ or % in a variable | Keep symbols in the fixed text, not the variable |
+| Too many variables for the length of the message | Fewer variables, or more fixed text |
+| The body starts or ends with a variable | Add fixed words before and after |
+| No sample values | Add a sample for every variable |
+| Same body and footer as one of your existing templates | Change the wording, or reuse the existing template |
+| Abusive or threatening wording, or a policy breach | Remove threats of legal action or shaming, and never ask for sensitive identifiers |
+
+The “ends with a variable” rule caught one of ours. A reminder whose body ended with the time of the visit had to gain a closing sentence:
+
+> Reminder: your site visit at `{{1}}` is tomorrow, `{{2}}` at `{{3}}`. Tap below to confirm or reschedule.
+
+A trailing full stop after the last variable was not enough. Duplication caught another: a test template that reused the wording of Meta’s own sample message was refused, even under a different name. Write every template in your own words.
+
+## What limits apply to a template’s parts?
+
+Meta’s [components page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/components) sets the sizes:
+
+- **Body:** required, up to 1,024 characters.
+- **Header:** optional; a text header is up to 60 characters.
+- **Footer:** optional, up to 60 characters.
+- **Buttons:** up to 10 in total, with at most two URL buttons and one phone number button. Labels are up to 25 characters. Quick-reply buttons must be grouped together, apart from the other buttons, or the API returns an “invalid combination” error.
+
+Quick-reply buttons do more than look tidy. A tap sends a message to your business, which opens the customer service window, so after one tap you can reply in free text without another template.
+
+## Why do approved templates get paused?
+
+Because people stop wanting them. Meta pauses a template when its quality rating reaches the lowest level, which the [overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview) links to recurring negative feedback or low read rates. The [pausing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-pausing) sets the steps: 3 hours the first time, 6 hours the second, disabled the third. Clear opt-in, a business name the recipient recognises, and one short question protect a template better than clever wording. [Auto-replying to Facebook lead ads on WhatsApp](/blog/facebook-lead-ads-whatsapp-auto-reply/) covers opt-in for ad leads.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  The templates above come from the library Vyostra AI’s WhatsApp messaging uses. The prebuilt real estate follow-up journey sends an approved welcome template with budget buttons to a new lead and, after a day of silence, an approved nudge template, because both steps fall outside the customer service window. Once the lead replies, the journey uses free text instead. See [WhatsApp in Vyostra AI](/features/whatsapp/) and [a WhatsApp follow-up sequence for new leads](/blog/whatsapp-lead-follow-up-sequence/).
+
+  **Limits:** templates belong to your own WhatsApp Business account, so they must be approved there before a journey can send them, and Vyostra AI cannot speed up or overturn Meta’s review. Meta’s per-message charges apply to every template sent.
+</div>
