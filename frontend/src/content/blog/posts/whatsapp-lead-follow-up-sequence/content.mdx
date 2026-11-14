@@ -1,0 +1,110 @@
+{/*
+  Platform rules from Meta's developer documentation, read on 2026-11-28 and
+  linked inline:
+    messages/send-messages (window opens and resets on a user message or call;
+      templates only outside it)
+    templates/components (a quick-reply tap messages the business)
+    templates/marketing-templates/per-user-limits (adaptive per-user cap on
+      marketing templates; messages inside an open window do not count; error
+      131049 and wait at least 24 hours before resending; WhatsApp does not
+      currently deliver marketing templates to US numbers)
+    templates/template-pausing + overview (paused on negative feedback or low
+      read rates)
+    getting-opt-in (state the business name; tell people how to opt out and
+      honour it)
+  No reply-rate or conversion figures: none were read at a primary source.
+  The timings are advice built on the window, not measured benchmarks.
+
+  Angle: how-to-follow-up-with-a-chatbot-lead is a person's follow-up across
+  channels; facebook-lead-ads-whatsapp-auto-reply is the first template and
+  the webhook. This post is the WhatsApp sequence after that first message,
+  branched on reply vs silence. No overlap with the app-vs-API, WhatsApp CRM
+  or India automation posts.
+
+  Product claims, checked in backend/src on 2026-11-28:
+    lib/journey-templates/real-estate-lead-qualification.ts: the prebuilt
+      journey's order (welcome template with budget buttons; wait for reply;
+      offer a visit; wait for a day; one nudge template after 24h of silence;
+      check once a day, up to 3 times, for a booked visit; confirm or hand to
+      a person).
+    services/journey-ignition-service.ts callers: lead-service.ts (chat agent
+      leads) and meta-lead-service.ts (Meta lead ad leads). form-lead-service
+      does NOT ignite a journey, so form leads are named as a limit.
+    types/index.ts: step types (send, wait in whole days, wait and recheck,
+      wait for reply, condition on replied/lead score/booked, tool call, human
+      handoff); await_reply times out at the 24-hour window. Conditions read
+      whether a reply came, not what it said.
+    services/journey-executor-service.ts: free text in an open window, the
+      step's template when shut; opted-out leads never messaged.
+    services/journey-reply-service.ts: whole-message STOP, unsubscribe, cancel
+      and similar opt the lead out before the journey can advance.
+    services/notification-service.ts sendHandoffAlert: hand-off sends the
+      team a WhatsApp alert, skipped when no notification number is set.
+    frontend/src/pages/JourneyBuilderPage.tsx: the builder lists these steps.
+*/}
+
+A WhatsApp follow-up sequence for a new lead is a short series of messages timed around WhatsApp’s 24-hour customer service window. Send an approved welcome template within minutes, asking one question the lead can answer with a tap. Reply in free text while they are talking. If they go quiet for a day, send one nudge template. Then hand the lead to a person rather than messaging again.
+
+This post covers what each message should say, when it goes, and when to stop. For the very first message to a Facebook or Instagram ad lead, including opt-in on the form, see [auto-replying to Facebook lead ads on WhatsApp](/blog/facebook-lead-ads-whatsapp-auto-reply/). For following up across calls and email, see [how to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/).
+
+## Why does WhatsApp follow-up need its own sequence?
+
+Because on WhatsApp the rules change depending on whether the lead has written to you in the last 24 hours. Meta’s [messaging documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) says a message or call from the user opens a 24-hour customer service window, and that once it closes “you can only send pre-approved template messages.” A sequence that ignores this sends plain text that never arrives. [The 24-hour window, explained](/blog/whatsapp-24-hour-window/) covers the rule in full.
+
+So the sequence is built around one goal: get the lead to send something, because every message after their first reply becomes easier, cheaper and more personal.
+
+## What should the sequence look like?
+
+Four steps, with one branch: did the lead reply or not.
+
+| Step | When | Window | What to send |
+| --- | --- | --- | --- |
+| 1. Welcome | Minutes after the lead arrives | Closed | A template: your name, what they asked about, one question with quick-reply buttons |
+| 2. Conversation | Whenever they reply | Open | Free text: answer them, then offer one next step, such as a call or a visit |
+| 3. Nudge | 24 hours of silence after your last message | Closed | One template: a simpler question or a different option, with a “not now” button |
+| 4. Hand-off | A few days with no reply or booking | Either | No more automated messages. Alert your team, and a person calls or closes the lead |
+
+If the lead replies to the nudge, they go back to step 2. If they reply STOP at any point, the sequence ends.
+
+## What should the welcome message say?
+
+Who you are, what they enquired about, and one easy question. Meta’s [opt-in guidance](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in) asks businesses to state their name clearly, and a lead who does not recognise the sender is the one who blocks.
+
+Make the question answerable with a tap. A quick-reply button “will immediately message you with the specified text string when tapped,” according to Meta’s [template components page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/components), so a tap opens the window just as a typed reply does. Asking for budget, timing or the kind of service suits buttons well: the lead picks one, and you learn something that routes them.
+
+> Hi Sam, thanks for your enquiry about kitchen renovation with Northside Interiors. To point you to the right option, when are you hoping to start? [This month] [In 1 to 3 months] [Just exploring]
+
+This has to be an approved template. [How to get a WhatsApp template approved](/blog/whatsapp-message-template-approval/) covers the categories and why a welcome like this usually counts as marketing.
+
+## What should you send once the lead replies?
+
+A real answer, in free text, within the window. The lead’s message opened 24 hours in which you can write normally, so use them: answer what they asked, then offer one next step with a time, such as “Could we call you tomorrow at 11?” or “Would Saturday work for a visit?”
+
+Two habits help here:
+
+- **One question per message.** Several questions at once get one answer, or none.
+- **Keep the window open honestly.** End with a question the lead wants to answer. Every reply resets the 24 hours, and marketing messages inside an open window do not count towards Meta’s [per-user marketing limit](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits/).
+
+## When should you nudge a lead who went quiet?
+
+Once, after 24 hours of silence. Sooner than that and you are chasing someone who may simply be busy. A lead who has not replied has no window open, so the nudge must be a template whenever you send it, and it should add something rather than repeat the welcome: a simpler question, a specific day, or a different option.
+
+Give the lead an easy way to say “not yet.” A third button such as “Next week” keeps an interested but busy lead in the conversation, where a choice between only “Yes” and “No” pushes them to the no.
+
+## When should the sequence stop?
+
+Sooner than most businesses think. Three limits push towards fewer messages:
+
+1. **Per-user marketing limits.** Meta may cap how many marketing templates one person receives from businesses, adapting to their recent engagement. A blocked message fails with error 131049, and Meta says to wait at least 24 hours before resending it, per the [per-user limits page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits/).
+2. **United States numbers.** The same page says “WhatsApp does not currently deliver marketing template messages to WhatsApp users with United States phone numbers.” For US leads, a nudge template classified as marketing will not arrive, so plan a call, email or text instead.
+3. **Template quality.** Templates that draw negative feedback or low read rates are paused, and a third pause disables them, according to Meta’s [pausing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-pausing).
+
+After one nudge and a few days of waiting, a person calling is worth more than a third template. And if a lead replies STOP, unsubscribe or similar, stop at once: Meta asks businesses to tell people how to opt out “and honor these requests.” Check for an opt-out before every message, not only at the start.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI runs this kind of sequence as a follow-up journey that starts when a [chat agent](/features/chatbot/) or a connected Meta lead ad captures a lead. The prebuilt real estate journey follows the shape above: an approved welcome template with budget buttons, a wait for the lead’s reply of up to 24 hours, an offer of a site visit, one approved nudge template after a day of silence, a daily check for a booked visit, and then either a confirmation or a hand-off that alerts your team on WhatsApp. Steps send free text while the window is open and the step’s template when it is closed. A reply of STOP or unsubscribe opts the lead out before the journey can send again. Every lead stays in the [lead list](/features/crm/) with its status and notes.
+
+  **Limits:** leads from Vyostra AI lead forms do not start a journey yet; only chat agent and Meta lead ad leads do. The journey branches on whether the lead replied, not on what they said, and waits are counted in whole days. Messages go through your own WhatsApp Business API account, Gupshup today, so its templates must be approved there and Meta’s per-message charges apply.
+</div>
