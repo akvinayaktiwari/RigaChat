@@ -1,0 +1,100 @@
+{/*
+  Global comparison for "ai voice agent vs ivr". Describes both as categories:
+  no vendor is named, no price, containment rate, call volume or satisfaction
+  figure is quoted, because none was checked at a primary source.
+
+  Product claims match the code as it is:
+  - The voice agent runs in the browser: a visitor taps a button and speaks
+    (frontend/public/voice-widget.js, pages/features/VoiceAgent.tsx).
+  - It answers from the website content and knowledge base through a
+    search_knowledge_base tool (backend/src/voice-relay/session.ts).
+  - Replies are held to two or three sentences on every agent
+    (backend/src/lib/voice-instructions.ts, CONCISE).
+  - English-first and an add-on enabled per account (VoiceAgent.tsx FAQ).
+  - Phone answering is NOT live, so the post says it does not answer calls and
+    has no keypad menu or routing. A browser session records no lead
+    (voice-relay/relay.ts, session.ts callerPhone comment), so the limits say
+    so and the post does not claim the website agent alerts the team.
+*/}
+
+An IVR (interactive voice response) is a phone menu: it plays recorded prompts and routes the caller by the key they press or a few words it recognises. An AI voice agent understands what a person says in their own words and answers it, from the content it was given. The IVR sorts callers into queues; the voice agent has the conversation.
+
+They often get sold under the same word, "automation", but they solve different problems. This post sets them side by side so you can tell which one your callers need.
+
+## How does an IVR work?
+
+An IVR follows a tree that someone designed in advance. "Press 1 for sales, 2 for support." Each choice leads to another recorded prompt or to a queue where a person picks up.
+
+Some IVRs accept a spoken word instead of a keypress ("say billing"), but the principle is the same: the caller picks from a fixed list. If what they need is not on the list, the IVR has nothing to offer except "press 0" or another loop of the menu.
+
+That rigidity is also why IVRs are trusted. They behave the same way on every call, so they are predictable to run and easy to audit.
+
+## How does an AI voice agent work?
+
+An AI voice agent listens to open speech, works out what the person is asking and replies in a natural sentence. Instead of a menu, it has knowledge: your website content, your prices, your policies, whatever you gave it.
+
+A caller can say "Do you have anything with three bedrooms near the station, and is parking included?" and get an answer to both halves. No menu designer had to predict that sentence.
+
+The trade-off is that the agent is only as good as what it knows and how it is instructed. It needs clear content, a rule to say "I don't know" rather than guess, and a way to pass the person to your team.
+
+## AI voice agent vs IVR: how do they compare?
+
+The short version: an IVR is built for routing, an AI voice agent for answering.
+
+| | IVR (phone menu) | AI voice agent |
+| --- | --- | --- |
+| What the caller does | Presses keys or says a menu word | Speaks normally |
+| What it is built for | Sending callers to the right queue | Answering questions directly |
+| What it needs from you | A menu tree and recorded prompts | Content to answer from and instructions |
+| Handles an unexpected question | No; it was not on the menu | Yes, if the answer is in its content |
+| Behaviour across calls | Identical every time | Worded differently each time, within its instructions |
+| Fails when | The caller's need is not an option | The content is thin or out of date |
+| Where it runs | On a phone line | On a phone line or on a web page |
+
+That last row matters. An IVR is a phone thing by definition. A voice agent can sit on a phone number, or inside a website where a visitor taps a button and speaks through the browser. [AI receptionist vs website voice agent](/blog/ai-receptionist-vs-website-voice-agent/) covers that split in detail.
+
+## When is an IVR the right choice?
+
+An IVR is right when the job is routing, not answering. Signs you are in that situation:
+
+1. **Every caller needs one of a few known destinations.** Sales, support, accounts, a branch.
+2. **The steps must not vary.** Identity checks, a fixed disclosure, entering an account number on the keypad.
+3. **People are on the other end of every queue.** An IVR sorts calls; it does not resolve them, so someone has to pick up.
+4. **Predictability matters more than flexibility.** Regulated processes and large call centres often prefer a system that does the same thing every time.
+
+If those describe your calls, an AI agent adds cost and variability without solving a problem you have.
+
+## When is an AI voice agent the right choice?
+
+An AI voice agent is right when people call, or would talk, to ask questions. Signs:
+
+1. **Most enquiries are questions with answers you already know.** Prices, availability, opening hours, what is included.
+2. **Your menu keeps growing.** Every new option you add to an IVR is one more thing callers sit through.
+3. **People hang up or "press 0" at the first prompt.** They want an answer, not a menu.
+4. **Nobody is free to take the call.** An agent can answer the routine questions and pass on the rest.
+
+In practice many businesses use both: an IVR or a single prompt at the front for routing, with an AI agent behind the option where most questions land.
+
+<Callout title="A quick test" tone="neutral">
+  Write down the last twenty things people called or messaged you about. If most of them are "put me through to X", you need routing. If most are "can you tell me Y", you need answers, and a menu will only slow people down on the way to them.
+</Callout>
+
+## What should you check before you choose?
+
+Five questions, whichever kind you are looking at.
+
+1. **Is it on the phone, the website, or both?** Ask in exactly those words. "Voice AI" covers all three.
+2. **What does it answer from?** Your own content, or a general model that may guess.
+3. **What happens when it does not know?** It should say so and offer a person, not invent an answer. [Why chatbots make things up](/blog/why-do-chatbots-make-things-up/) explains the risk; voice agents share it.
+4. **How does a person take over?** A transfer, a callback, a message to your team, and how fast each one is.
+5. **Which languages and accents has it been tested with?** Try it with the way your own customers speak, including names, numbers and addresses.
+
+If you also run a chat agent, the same content can usually serve both, and a [chat agent on the page](/blog/chatbot-vs-live-chat/) catches the visitors who would rather type.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI's [voice agent](/features/voice-agent/) is an AI voice agent that lives on your website, not on a phone line. A visitor taps the button, allows the microphone and asks a question out loud. The agent answers from your website content and knowledge base, and it is instructed to keep each reply to two or three sentences, because long answers are hard to follow by ear. You choose its voice and its greeting, and you can give it your own instructions. It is English-first and is an add-on that is enabled per account.
+
+  **Limits:** Vyostra AI is not an IVR and does not answer phone calls: phone answering is not live, and there is no keypad menu or call routing. On the website, the voice agent does not save the visitor's details or the conversation to your lead list; use the [chat agent](/features/chatbot/) or a lead form for that.
+</div>
