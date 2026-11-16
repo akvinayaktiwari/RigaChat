@@ -1,0 +1,88 @@
+{/*
+  Global comparison of after-hours options. Names no vendor and quotes no
+  price, response-time or conversion figure: none were read at a primary
+  source. Answering services and on-call rotas are described as categories.
+
+  Meta page opened on 2026-11-28: send-messages (24-hour customer service
+  window; "When the window closes, you can only send pre-approved template
+  messages"). Contact and calling-hours rules vary by country and are not
+  stated; the post says to check them.
+
+  Product claims, checked in code on 2026-11-28:
+  - Chat agent answers from site + knowledge base, says when it does not know,
+    collects details after a set number of messages (pages/features/Chatbot.tsx).
+  - Voice agent runs in the browser, no number to dial, English-first, add-on per account (pages/features/VoiceAgent.tsx). NOT an AI
+    receptionist and no phone answering: said plainly in Limits, per
+    AEO-GEO-STATUS item 32.
+  - WhatsApp lead alerts sent one by one as leads arrive, "Lead captured at 2am?
+    You get the WhatsApp message at 2am" (pages/features/WhatsApp.tsx).
+  - Follow-up journeys for chat and Meta lead ad leads only (lead-service.ts,
+    meta-lead-service.ts call igniteJourneysForLead); form leads are not said
+    to start one.
+  - Lead list sorted most urgent first with next-action dates and overdue leads
+    pinned (LeadsPage.tsx, lib/lead-display.ts).
+*/}
+
+Answering leads after hours means getting a useful first reply to enquiries that arrive at night, at weekends and on holidays, when nobody is at their desk. A small team can do it without hiring by letting software answer the first questions and collect details, and having a person follow up first thing. Phone calls are the exception: they still need a person or a phone service.
+
+The goal is not to close a sale at 11 p.m. It is to make sure the person who enquired gets an answer and a next step, so they do not move on to whoever replied first. [How to reply to a new property enquiry fast](/blog/reply-to-property-enquiry-fast/) covers what that first reply should say.
+
+## What are the options for answering leads after hours?
+
+There are five common ones, and they suit different channels. Most small teams combine two.
+
+| Option | What it does after hours | Channels it covers | Weakness |
+| --- | --- | --- | --- |
+| Autoresponder | Sends a fixed "thanks, we will reply tomorrow" message | Email, forms, WhatsApp away message | Answers nothing; the lead still waits |
+| Website chatbot | Answers questions from your content and collects contact details | Your website | Only helps people who are on your site |
+| Website voice agent | Same as a chatbot, but the visitor speaks instead of typing | Your website, in the browser | Not a phone line; visitors must allow the microphone |
+| Answering service | A person or a phone system picks up calls and takes messages | Phone | Costs per call or per month; usually takes messages rather than answering detailed questions |
+| On-call rota | Someone on the team checks new leads in the evening and at weekends | Everything | Wears people out, and is hard to keep up |
+
+## Is an autoresponder enough?
+
+Rarely on its own. An autoresponder tells the person their message arrived, which is better than silence, but it does not answer their question. A buyer asking whether a property is still available learns nothing from "we will be in touch".
+
+Use one as the floor, not the answer. Make it say when a person will reply, and give one useful thing: a link to the listing, the price list or a booking page.
+
+On WhatsApp, timing matters. Meta's [rules on sending messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) open a 24-hour customer service window when a customer messages you, and "when the window closes, you can only send pre-approved template messages." A WhatsApp enquiry left until Monday morning may already need a template to answer.
+
+## When does a website chatbot or voice agent help?
+
+When most of your after-hours enquiries start on your website. A chatbot trained on your own pages can answer the factual questions many first messages ask: price, location, availability, opening times, what is included. Then it asks for a name and number so your team can follow up in the morning.
+
+A voice agent does the same for visitors who would rather speak. It is not a phone line: it runs in the web page, and the visitor talks through the browser.
+
+Two things decide whether either one helps or hurts:
+
+1. **It must say when it does not know.** A chatbot that guesses at a price or a policy at midnight creates a problem your team inherits in the morning. [Why chatbots make things up](/blog/why-do-chatbots-make-things-up/) explains how to prevent that.
+2. **It must hand over properly.** The person who follows up should see the whole conversation and not have to ask the same questions again.
+
+## What about phone calls after hours?
+
+Phone calls need a phone service. If your enquiries arrive as calls, the options are voicemail, a call-forwarding rule to someone on call, an answering service, or an AI phone answering product. Check the recording and consent rules where you operate before choosing.
+
+Be clear about which problem you have. [AI receptionist vs website voice agent](/blog/ai-receptionist-vs-website-voice-agent/) explains the difference between answering phone calls and answering visitors on your site, which are often confused.
+
+## How do you set up after-hours replies without hiring?
+
+Start from where your out-of-hours enquiries come from, then cover each channel with the cheapest option that gives a real answer:
+
+1. **Count a few weeks of enquiries by channel and hour.** Website chat, forms, ads, WhatsApp, email, calls.
+2. **Website enquiries:** a chatbot that answers from your content and collects details, or a voice agent for visitors who would rather speak.
+3. **Forms and ad leads:** an instant acknowledgement, plus an alert to someone's phone for leads that cannot wait.
+4. **WhatsApp:** an away message for now, and a template ready for replies that go out after the 24-hour window.
+5. **Calls:** voicemail with a clear callback promise, or a phone answering service if calls are your main channel.
+6. **The morning list:** every overnight lead in one place, sorted by who needs a reply first.
+
+Step 6 is the one teams skip. Software can answer at night, but someone still has to follow up in the morning, and leads scattered across email, WhatsApp and a chat inbox get missed.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI covers the website side. Its [chat agent](/features/chatbot/) answers visitors whenever they arrive, only from your website and knowledge base, says so when the answer is not there, and asks for their details after a number of messages you set. An optional [voice agent](/features/voice-agent/) answers by voice in the browser, from the same content.
+
+  With [WhatsApp lead alerts](/features/whatsapp/) on, each new lead from a chat agent, lead form or Meta lead ad reaches your WhatsApp number as it arrives, at 2 a.m. if that is when it came in. For chat and Meta lead ad leads, a follow-up journey can send the first WhatsApp message and wait for a reply. In the morning, every lead is in one [lead list](/features/crm/), most urgent first, with a next-action date on each.
+
+  **Limits:** Vyostra AI is not an AI receptionist and does not answer phone calls; the voice agent works only on your website, in English first, and a voice conversation on the website is not saved as a lead or passed to your team, so use the chat agent where you need the visitor's details. It does not reply to people who message your WhatsApp number first, and it does not pick up email enquiries.
+</div>
