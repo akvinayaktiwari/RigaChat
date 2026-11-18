@@ -1,0 +1,104 @@
+{/*
+  Global how-to on site visit no-shows. No figures: no no-show rate or
+  reminder study was read at a primary source, so none is quoted.
+
+  WhatsApp rule read on Meta's own pages on 2026-11-28:
+  developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages
+  ("a 24-hour timer called a customer service window starts"; "When the window
+  closes, you can only send pre-approved template messages") and
+  .../whatsapp/templates/overview.
+
+  Product claims, checked in code: the six lead statuses include "Site visit
+  planned" (frontend/src/lib/lead-display.ts STATUS_LABELS); a next-action
+  date on each lead, with overdue leads pinned to the top
+  (LeadDetailPage.tsx, lead-display.ts leadUrgency); a WhatsApp button that
+  opens wa.me with the lead's number, plus notes (LeadDetailPage.tsx); the
+  chat agent answers from the website and knowledge base only
+  (backend/src/services/chat-service.ts system prompt).
+
+  Left out on purpose: Vyostra AI booking and reminders. The journey "booking"
+  tool books a Cal.com slot at a date/time fixed when the journey is authored,
+  not one the buyer picks (JourneyBuilderPage.tsx tool_call, mcp/
+  booking-mcp-server.ts), and the "reminder" tool notifies the client's team,
+  not the buyer (mcp/reminder-mcp-server.ts, scheduler-service.ts
+  runLeadReminder). The "site_visit_done" journey trigger exists as a type but
+  nothing ignites it (journey-ignition-service.ts defaults to lead_captured).
+  None of that is a buyer-facing visit reminder, so the post does not claim one.
+*/}
+
+A no-show is a buyer who booked a property site visit and did not turn up or cancel. Most no-shows have ordinary causes: the time was never firmly agreed, the buyer forgot, could not find the site, or changed plans and found cancelling awkward. Four habits fix most of them: confirm in writing, remind twice, send directions, and make rescheduling easy.
+
+None of this needs special software. It needs the same few messages sent every time, by whoever booked the visit.
+
+## Why do buyers miss property viewings?
+
+Because something between booking and the visit went unanswered. Each cause has its own fix:
+
+| Why the buyer did not come | What prevents it |
+| --- | --- |
+| The time was vague ("Saturday afternoon?") and never confirmed | A written confirmation with an exact day and time |
+| They forgot, or booked three viewings the same day | A reminder the day before and on the day |
+| They could not find the site, the gate or parking | A map pin and arrival instructions in the reminder |
+| Plans changed and cancelling felt awkward | A one-reply way to reschedule |
+| They were never serious and booked to be polite | A couple of qualifying questions before booking |
+| The visit was booked too far ahead and interest cooled | Offering the earliest slots first |
+
+The last two are about who you book, not how you remind them. A buyer whose budget and timeline you never asked about is the most likely to vanish. [Real estate chatbot lead qualification questions](/blog/real-estate-chatbot-lead-qualification-questions/) covers which two or three questions to ask first.
+
+## What should a site visit confirmation say?
+
+Everything the buyer needs to arrive without asking you another question. Send it as soon as the visit is agreed, on the channel the buyer used to contact you:
+
+1. **Day, date and time.** "Saturday 6 December, 11:00". If the buyer is in another city or country, say whose time it is.
+2. **The exact address and a map pin.** Not the project name alone. Many sites are hard to find from a name.
+3. **Arrival details.** Which gate, where to park, which tower or floor, whether they need ID at security.
+4. **Who will meet them.** A name and a direct number, so they call a person and not an office line.
+5. **How long it takes.** Buyers who planned twenty minutes and find it takes an hour leave early or skip it.
+6. **How to change it.** "Reply here if you need a different time."
+
+End with a question the buyer can answer in one word: "Does 11:00 still work?" A reply turns a booking the buyer half-remembers into one they agreed to.
+
+## When should you send reminders?
+
+Twice. More than that reads as pressure; fewer leaves the day-of question open.
+
+- **The day before:** a short note with the time, asking them to reply to confirm. A buyer who does not reply is your early warning. Call them.
+- **A couple of hours before:** the map pin again, the name of the person meeting them, and "We'll see you at 11:00."
+
+If the buyer confirmed by reply the day before, the second message is a courtesy. If they did not, it is the last chance to find out before you drive to the site.
+
+<Callout title="Reminders on WhatsApp" tone="neutral">
+  WhatsApp allows free-form messages only inside a customer service window: Meta's documentation says a 24-hour timer starts when the person messages you, and "when the window closes, you can only send pre-approved template messages" ([Meta, sending messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages)). A reminder sent from a WhatsApp Business API account the day after the buyer last wrote will usually need an approved template. Sent by hand from a phone, it is just a message, but it still needs the buyer to have agreed to hear from you there.
+</Callout>
+
+## How do directions cut no-shows?
+
+A buyer who gets lost often gives up and goes home rather than call. Directions remove the last excuse not to come.
+
+Send a map pin, not a written address, because the pin opens straight into navigation. Add what a map cannot tell them: the gate that is actually open on weekends, the visitor parking, the landmark at the turning. If the site is under construction, say what they will see, so a building site does not look like the wrong place.
+
+If your website has a chat agent, put this in its knowledge base too. Buyers ask "where exactly is it?" and "is there parking?" before they book, and the same answer helps them on the day. [What to put in a real estate chatbot knowledge base](/blog/what-to-put-in-a-real-estate-chatbot-knowledge-base/) lists the location details worth adding.
+
+## How do you make rescheduling easy?
+
+Tell the buyer, in the confirmation, that moving the visit is fine and how to do it. A buyer who can reschedule with one reply tells you on Friday. A buyer who finds it awkward says nothing and does not come on Saturday.
+
+When they do ask to move:
+
+- **Offer two specific times**, not "when suits you?". A choice gets a reply; an open question gets put off.
+- **Send a new confirmation** with the same details as the first, so the old time is clearly replaced.
+- **Record it.** A lead that has rescheduled twice is telling you something about their urgency.
+
+## How do you track visits so none slip?
+
+Give every booked visit a status and a date someone has to act on. A lead marked as "site visit planned" with no date attached is how a reminder gets forgotten. With a date, the person who booked it, or anyone covering for them, can see which buyers need a reminder today.
+
+After the visit, record what happened the same day: came, did not come, or rescheduled, plus a note on what the buyer thought. A no-show is not a closed lead. A short "Sorry we missed you, would another time work?" brings back buyers whose plans simply changed. [How to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/) covers how often to try before you stop.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  In Vyostra AI's [lead CRM](/features/crm/), "Site visit planned" is one of the six lead statuses, and every lead has a next-action date. Set it to the reminder you owe the buyer, and once it is due the lead is pinned to the top of your inbox. A WhatsApp button on the lead opens a chat with their number, and notes keep what happened at the visit. On your website, the chat agent answers location and parking questions from your site and knowledge base.
+
+  **Limits:** Vyostra AI does not let buyers pick a visit slot themselves, and it does not send visit confirmations or reminders to buyers automatically. Your team sends them; the CRM makes sure nobody forgets.
+</div>
