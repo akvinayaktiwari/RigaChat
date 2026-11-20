@@ -1,0 +1,98 @@
+{/*
+  Global explainer on lead scoring for small teams. No figures: no study on
+  scoring and conversion was read at a primary source, so none is quoted. The
+  points table is an illustration, labelled as such, not a benchmark.
+
+  Product claims, checked in code: the inbox sorts by urgency by default,
+  overdue next actions first, then untouched new leads, then scheduled, in
+  progress and closed (backend/src/services/lead-inbox-service.ts TIER_RANK,
+  frontend/src/lib/lead-display.ts leadUrgency); six statuses (STATUS_LABELS)
+  and outcomes Won, Lost, Unreachable; notes and a next-action date on each
+  lead (LeadDetailPage.tsx); chat transcript or form answers kept with the lead.
+
+  Left out on purpose: a `leadScore` field (0-100) exists in lead_state and is
+  returned by the developer API (backend/src/lib/lead-state-validation.ts,
+  services/public-api-service.ts), and a journey condition can read it
+  (JourneyBuilderPage.tsx). But the dashboard has no control to see or set it
+  (no reference in LeadDetailPage.tsx or LeadsPage.tsx), and /v1 has no write
+  for it, so a user cannot score a lead today. The post says Vyostra AI does
+  not score leads.
+*/}
+
+Lead scoring is giving each lead a number for how well they fit what you sell and how ready they seem to buy, so your team calls the most promising leads first. A small team does not need software for it. A points table with five or six questions, three bands (hot, warm, cold) and a monthly check against real results is enough to start.
+
+The point is not the number. It is that two people looking at the same list agree on who to call first.
+
+## What is lead scoring?
+
+A way to rank leads by how likely they are to buy. Each answer or action a lead gives you earns points; the total puts the lead in a band that tells you how fast to act.
+
+Scores usually mix two kinds of signal:
+
+| Signal | What it tells you | Examples |
+| --- | --- | --- |
+| Fit | Could this person buy from you at all? | Budget, location, what they want, who decides |
+| Intent | Are they ready to buy soon? | Timeline, specific questions, replying to you, asking for a visit or a call |
+
+A lead with good fit and no intent is someone to nurture. A lead with intent and bad fit is someone to answer politely and not chase. The leads worth dropping everything for have both.
+
+## Does a small team need lead scoring software?
+
+Not at first. Scoring software earns its cost when there are too many leads to score by hand, or when scores should change automatically as people open emails and visit pages. A team handling a few dozen leads a week can score each one in under a minute while reading the enquiry.
+
+What matters more than the tool is that the rules are written down and everyone applies them the same way. A score one person gives on instinct is just their opinion with a number on it.
+
+## How do you build a simple points table?
+
+Pick five or six questions whose answers you already get, give each answer points, and set the bands. Here is an example for a business selling homes; swap the questions for your own:
+
+| Question | Answer | Points |
+| --- | --- | --- |
+| Is the budget in the range you sell? | Yes / Not sure / No | 20 / 10 / 0 |
+| Do they want what you have (type, area)? | Yes / Partly / No | 15 / 5 / 0 |
+| Are they the person who decides? | Yes / Not sure | 10 / 0 |
+| When do they want to buy? | Within 3 months / 3-12 months / Just looking | 20 / 10 / 0 |
+| Did they ask something specific (a unit, a price, a visit)? | Yes / No | 15 / 0 |
+| Did they reply to your first message? | Yes / No | 10 / 0 |
+
+The maximum is 90. Then the bands:
+
+- **Hot, 60 or more:** call today.
+- **Warm, 30 to 59:** reply today, call within a few days, set a follow-up date.
+- **Cold, under 30:** answer the question, add them to slower follow-up, do not chase.
+
+Use questions you can answer from the enquiry itself, the form or the chat. If scoring a lead means calling them first, the score arrives too late to decide who to call. [Chatbot lead qualification questions](/blog/chatbot-lead-qualification-questions/) covers how to get these answers before anyone picks up the phone.
+
+## What does a worked example look like?
+
+Three leads arriving on the same morning, scored with the table above:
+
+1. **Lead A** has a budget in range (20), wants a two-bedroom in an area you cover (15), is buying for themselves (10), wants to move within three months (20), asked whether a specific unit is still available (15) and replied to your first message (10). **Score: 90. Hot.**
+2. **Lead B** is not sure of their budget (10), wants a different area that partly overlaps yours (5), decides themselves (10), is just looking (0), asked nothing specific (0) and replied (10). **Score: 35. Warm.**
+3. **Lead C** has a budget below anything you sell (0), wants a property type you do not have (0), did not say who decides (0), is just looking (0), asked nothing specific (0) and has not replied (0). **Score: 0. Cold.**
+
+In arrival order, Lead C might have been called first. Scored, the first call goes to Lead A, and Lead C gets a helpful written reply instead.
+
+## What mistakes make lead scores useless?
+
+Most scoring fails from too much, not too little:
+
+- **Too many questions.** Past six, people stop scoring consistently, or stop scoring at all.
+- **Points nobody checked.** If a question never separates the leads you win from the ones you lose, its points are noise.
+- **Scoring and not acting.** A hot lead with no next step goes cold just as fast as an unscored one.
+- **Treating cold as dead.** Cold means "not now". Some cold leads come back months later.
+- **Confusing the score with the status.** The status says what has happened (contacted, qualified). The score says how promising the lead is. A brand-new lead can score hot before anyone has called it.
+
+## How do you know if your scores are working?
+
+Check them against what actually happened, once a month. List the leads you won and the ones you lost or never reached, with their scores. If the won leads mostly scored hot and the lost or unreachable ones scored cold, the table works. If not, change the points for the questions that predicted nothing, or replace those questions.
+
+This is also where you learn what your good leads have in common, which is often more useful than the score itself. [What is lead management software](/blog/what-is-lead-management-software/) explains the record you need to keep for that review to be possible.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI's [lead CRM](/features/crm/) puts chat, form and Meta lead ad leads in one inbox, sorted by urgency rather than score: overdue follow-ups first, then new leads nobody has touched yet. Each lead keeps the [chat agent](/features/chatbot/) transcript or the form answers, which is where most of your scoring answers come from. You record what you decide with a status, notes and a next-action date, and close each lead as Won, Lost or Unreachable, which gives you the results to check your points table against.
+
+  **Limits:** Vyostra AI does not score leads. There is no score field you can see or set in the dashboard, so keep your points table alongside it, and note the band on the lead.
+</div>
