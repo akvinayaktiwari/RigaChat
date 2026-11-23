@@ -1,0 +1,111 @@
+{/*
+  Global how-to. Narrower than facebook-lead-ads-whatsapp-auto-reply, which
+  covers the WhatsApp first message: this post is the plumbing from Meta to a
+  CRM and where it fails. It links that post rather than repeating it.
+
+  Meta developer pages opened on 2026-11-28:
+  - Webhooks for Leadgen: payload carries IDs (leadgen_id, page_id, form_id,
+    ad_id, created_time), not answers; subscribe via POST to the Page's
+    subscribed_apps edge with subscribed_fields=leadgen; token from a person
+    who can perform the ADVERTISE task on the Page; notifications sent only if
+    the Page installed the app.
+  - Lead Ads retrieval guide: webhooks, bulk read on /<FORM_ID>/leads or
+    /<AD_ID>/leads, CSV export; leads_retrieval "is required to read leads";
+    Leads Access Manager can restrict which admins have leads access.
+  - Webhooks getting started: retries "with decreasing frequency over the next
+    36 hours", then dropped; respond 200 OK; repeats possible; SHA256 signature.
+  NOT stated: the commonly repeated "leads can only be downloaded for 90 days".
+  Meta's Business Help page could not be read (client-side render) and the
+  developer docs do not say it, so it is left out.
+
+  No competitor named, no figures.
+
+  Product claims, checked in code on 2026-11-28:
+  - Four permissions: META_OAUTH_SCOPES in backend/src/providers/meta-provider.ts.
+  - Multi-Page connect: approve many Pages, pick them; a Page is "connected"
+    only after its webhook subscription succeeds; a Page held by another
+    account is skipped with a reason, not failing the batch
+    (services/meta-lead-service.ts, connect + MAX_PAGES_PER_CONNECT; MetaAds.tsx
+    partial-result messages).
+  - Re-check: on opening Meta Ads, Pages not verified in 12h are re-checked and
+    re-subscribed (VERIFY_STALE_AFTER_MS; MetaAds.tsx verifyMetaPageSubscriptions).
+  - Empty answers: up to three deliveries are waited out, then a blank record is
+    kept (MAX_EMPTY_FIELD_DATA_ATTEMPTS). Idempotent on leadgen_id.
+  - No import of leads from before connection; disconnect keeps existing leads
+    (content/integrations/meta-lead-ads.ts).
+  - Journeys start for Meta leads (meta-lead-service.ts calls
+    igniteJourneysForLead). Zoho left out: global post.
+*/}
+
+Connecting Facebook lead ads to a CRM means having Meta send each new lead form submission to your CRM the moment it is made, instead of someone downloading a file. It works through Meta's lead webhook: Meta notifies the CRM that a lead exists, and the CRM fetches the answers. Most failures happen at the connection, not the form, and they are silent.
+
+That last point is why this is worth understanding even if a tool does it for you. When the connection breaks, Ads Manager still shows leads coming in. Your CRM just stops receiving them.
+
+## How do Facebook lead ad leads get into a CRM?
+
+There are three routes, and only one is automatic. Meta's [lead retrieval guide](https://developers.facebook.com/docs/marketing-api/guides/lead-ads/retrieving) lists them: webhooks for real-time delivery, a bulk read of the leads on a form or ad, and a CSV export.
+
+| Route | How it works | Delay | Who has to act |
+| --- | --- | --- | --- |
+| Download a file | Someone exports the leads and imports them into the CRM | As long as it takes someone to do it | A person, every time |
+| Bulk read on a schedule | Software asks Meta for a form's leads every so often | Up to the next scheduled check | Nobody, once set up |
+| Lead webhook | Meta notifies the software as each lead is created | Meta calls it real-time | Nobody, once set up |
+
+The webhook is what "connect lead ads to a CRM" usually means. The download is what most teams start with, and it is fine for a handful of leads a week. It stops being fine when a lead waits overnight for the export.
+
+## How does Meta's lead webhook work?
+
+Meta sends a notification on the `leadgen` field to software subscribed to your Facebook Page. According to Meta's [webhooks for leadgen](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-leadgen/) page, the notification carries IDs, not answers: a `leadgen_id`, the Page, the form, the ad and the time it was created. The software then uses the `leadgen_id` to read the actual answers.
+
+Four things have to be true for that to work:
+
+1. **The app is installed on the Page.** The software subscribes by sending a request to the Page's `subscribed_apps` edge. Meta says notifications "will only be sent if your Page has installed your Webhooks configured-app."
+2. **The right person connected it.** The access token must come from someone who can perform the ADVERTISE task on that Page.
+3. **The software has lead permissions.** Meta's guide is plain: "The `leads_retrieval` permission is required to read leads."
+4. **The person has leads access.** If your business has customised Leads Access Manager, a Page admin may not have access to leads at all.
+
+## What usually breaks?
+
+Most broken setups fail in one of these places, and none of them show an error in Ads Manager.
+
+| Symptom | Likely cause | What to check |
+| --- | --- | --- |
+| Leads show in Ads Manager but never reach the CRM | The Page is not subscribed to the webhook, or the subscription was removed | Whether the CRM's app is still installed on that Page |
+| One Page works, another does not | Each Page is subscribed separately; only one was connected | That every Page running lead ads is connected |
+| Connection worked, then stopped | The person who connected it lost their Page role or leads access | Their role on the Page and Leads Access Manager |
+| Lead arrives with empty answers | The answers were not readable yet when the CRM asked | Whether the CRM retries, or keeps a blank record |
+| Same lead appears twice | Meta sent the notification more than once | Whether the CRM ignores repeats of the same lead ID |
+| Custom questions land in the wrong field | The form's questions were not mapped to CRM fields | The field mapping, after every form change |
+| Leads from before the connection are missing | Webhooks only deliver new leads | Export older leads once, by hand |
+
+Two of these come from how webhooks behave. Meta's [webhooks guide](https://developers.facebook.com/docs/graph-api/webhooks/getting-started) says a failed delivery is retried "with decreasing frequency over the next 36 hours," after which it is dropped. So a CRM that is down for a few hours usually catches up, but one that is down for two days loses leads, and retries can deliver the same lead more than once.
+
+<Callout title="Test with a real submission" tone="warning">
+  After connecting, submit your own form from a phone and check that the lead reaches the CRM with every answer. Do it again after changing a form or adding a Page. A connection that looks green but was never tested is how a campaign runs for a week with no leads.
+</Callout>
+
+## What should a CRM do with a Facebook lead once it arrives?
+
+Make it impossible to ignore. A lead from a form is someone who tapped Submit a moment ago and has probably forgotten the ad already. The CRM should put the lead in the list your team actually works from, with every answer from the form, and start the first reply.
+
+On many teams that first reply goes out on WhatsApp, which has its own rules: the first message must be an approved template, and the form should collect opt-in. [How to auto-reply on WhatsApp to Facebook lead ads](/blog/facebook-lead-ads-whatsapp-auto-reply/) covers that chain. If you are still choosing an ad format, [click-to-WhatsApp ads vs lead form ads](/blog/click-to-whatsapp-ads-vs-lead-forms-real-estate-india/) compares the two; it is written for India but the Meta mechanics are the same everywhere.
+
+## How do you choose a way to connect them?
+
+Pick by how many leads you get and how fast you need to reply:
+
+- **A few leads a week, replied to the next day:** downloading works. Set a fixed time to do it.
+- **Leads every day, or replies expected within the hour:** use a webhook connection, either built into your CRM or through a tool that sits between Meta and the CRM.
+- **Several Facebook Pages:** check that the connection handles every Page you run ads from, not just the first one you approve.
+
+Whatever you choose, someone on your team should own checking it. [What lead management software is](/blog/what-is-lead-management-software/) covers what the CRM end should do with the lead.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI connects to [Meta Lead Ads](/integrations/meta-lead-ads/) through a Facebook sign-in that asks for four permissions: `pages_show_list`, `pages_manage_metadata`, `pages_read_engagement` and `leads_retrieval`. You approve every Page that runs lead ads and pick the ones to connect. A Page is marked connected only after Meta accepts its webhook subscription. A Page already connected to another Vyostra AI account is skipped and named, rather than failing the rest.
+
+  Each lead is saved in the [lead CRM](/features/crm/) with every answer, once, however many times Meta sends it. If Meta's answers are not readable yet, Vyostra AI waits for Meta to send the lead again and keeps a blank record only after three tries, so the lead is never silently lost. When you open the Meta Ads page, Pages not checked in the last 12 hours are re-checked with Meta and re-subscribed if Meta dropped them. A published follow-up journey can then message the lead on WhatsApp.
+
+  **Limits:** Vyostra AI does not import leads submitted before a Page was connected, and it reads leads only: it does not create, edit or pay for your ads.
+</div>
