@@ -1,0 +1,124 @@
+{/*
+  Global how-to for "chatbot roi". Deliberately NO benchmark conversion,
+  close or deflection rates: none was checked at a primary source, and an
+  ROI post that borrows someone else's rates answers the wrong question. Every
+  number in the worked example is invented, and labelled as such in the text
+  and the table.
+
+  Product claims match the dashboard as it is:
+  - Dashboard home shows Total Leads, Leads This Week and a leads-over-time
+    chart (pages/DashboardHome.tsx).
+  - The lead list filters by source (Agent, Form, Meta Ads), status and date
+    range: 7, 30, 90 days or all time (pages/LeadsPage.tsx).
+  - Each lead can be given an outcome: Won, Lost or Unreachable
+    (lib/lead-display.ts OUTCOME_LABELS).
+  - CSV export carries Source, Status and Outcome (lib/csv.ts
+    INBOX_CSV_HEADERS).
+  - Settings shows chat conversations used against the plan
+    (components/settings/SubscriptionSection.tsx).
+  The dashboard does not compute revenue or ROI, and the limits say so. No
+  Vyostra AI price is quoted; the example cost is made up.
+*/}
+
+Chatbot ROI (return on investment) is what a chatbot earns you compared with what it costs. To measure it, add the profit from sales it helped win to the value of staff time it saved, subtract its full cost, and divide by that cost. A result above zero means it pays for itself. Use your own leads and sales, not industry averages.
+
+The formula is the easy part. The work is counting honestly: which leads are really the chatbot's, and what they turned into.
+
+## What is the chatbot ROI formula?
+
+Two lines, worked out per month:
+
+> **Value** = (extra sales × profit per sale) + (hours saved × cost per hour)
+>
+> **ROI** = (Value − Cost) ÷ Cost
+
+Where:
+
+| Input | What it means | Where it comes from |
+| --- | --- | --- |
+| Extra sales | Sales from chatbot leads who would not have contacted you otherwise | Your lead list and your sales records |
+| Profit per sale | What a sale leaves you after its direct costs, not the price | Your accounts |
+| Hours saved | Time staff no longer spend answering the same questions by hand | Asking the people who reply |
+| Cost per hour | What an hour of that person's time costs you | Payroll |
+| Cost | The subscription plus your own time to set it up and keep it current | Your invoice and your diary |
+
+Use profit, not revenue. A sale worth 10,000 that costs you 9,000 to deliver is worth 1,000 to this calculation.
+
+## Which leads count as the chatbot's?
+
+Only leads whose details were captured in a chat conversation, minus the ones who would have reached you anyway.
+
+That second part is where most ROI figures go wrong. Some people who leave their details in a chat would have filled in your form or phoned if the chat were not there. Counting them inflates the result. Two ways to estimate how many:
+
+1. **Compare before and after.** Total leads from the website in the months before the chatbot, against total leads after. The extra is the part the chatbot can claim.
+2. **Ask.** When you call a chat lead, ask whether they would have got in touch otherwise. Even a rough answer from a dozen people beats a guess.
+
+If you cannot estimate it, be cautious: count half of your chat leads as extra, say so, and revisit the number later.
+
+## How long should you measure for?
+
+At least as long as your usual time from first enquiry to sale, and never less than a full month.
+
+A property buyer may take months to decide; a plumbing job may be booked the same day. If you measure for two weeks in a business with a three-month sales cycle, you count the whole cost and almost none of the value. For a long cycle, track each month's chat leads until they close or go cold, then credit the sales back to the month the lead arrived.
+
+## A worked example
+
+For example, suppose a small business has a website chatbot. **Every number below is invented** to show the arithmetic; none is a benchmark.
+
+| Input (made up) | Value |
+| --- | --- |
+| Chat leads in the month | 20 |
+| Of those, would have contacted anyway | 5, so 15 extra |
+| Extra leads that become a sale | 1 sale every two months, so 0.5 a month |
+| Profit per sale | $1,500 |
+| Hours saved answering repeat questions | 3 a month |
+| Cost per staff hour | $30 |
+| Subscription | $100 a month |
+| Upkeep: updating content, reading transcripts | 2 hours a month |
+
+Working it through:
+
+1. Sales value: 0.5 × $1,500 = **$750**
+2. Time value: 3 × $30 = **$90**
+3. Value: $750 + $90 = **$840**
+4. Cost: $100 + (2 × $30) = **$160**
+5. ROI: ($840 − $160) ÷ $160 = **4.25**, so each dollar spent returns its own cost plus about four more
+
+In the first month, add the setup time as well. With, say, five hours of setup, that month's cost is $310 and its ROI is lower; spread the setup over the months you expect to keep the tool.
+
+<Callout title="The break-even question is often more useful" tone="neutral">
+  Sales needed per month to break even = (Cost − time value) ÷ profit per sale. In the made-up example that is ($160 − $90) ÷ $1,500, about 0.05: one extra sale every 21 months covers the cost. When the answer is that small, the decision is easy. When it says you need ten extra sales a month, you know the bar before you start.
+</Callout>
+
+## What if the result is negative?
+
+Find the step where it falls short before you switch it off. The chain has four links, and each fails for a different reason:
+
+| Where it breaks | Likely cause | Where to look |
+| --- | --- | --- |
+| Few conversations | The chat is hard to find or the greeting gives no reason to start | [Chatbot greeting examples](/blog/chatbot-greeting-message-examples/) |
+| Conversations but few leads | It asks for details too early or never asks | [When a chatbot should ask for contact details](/blog/when-should-a-chatbot-ask-for-contact-details/) |
+| Leads but few sales | Leads wait too long for a reply | [How to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/) |
+| Sales but small profit | The chatbot attracts small jobs | What it says and which pages it sits on |
+
+Fix the weakest link first, then measure another full cycle. Changing everything at once means you cannot tell what worked.
+
+## What should you track every month?
+
+Five numbers, written down in the same place each month:
+
+1. Chat conversations
+2. Leads captured from chat
+3. Of those, how many you replied to, and how quickly
+4. Chat leads that became a sale, credited to the month they arrived
+5. Total website leads from every source, so you can see whether chat added leads or only moved them
+
+If your leads already live in [lead management software](/blog/what-is-lead-management-software/) that records each lead's source and outcome, most of this is a filter and a count.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI gives you the counts and you bring the money. Every lead from the [chat agent](/features/chatbot/) lands in the [lead CRM](/features/crm/) marked with its source, so the lead list can show only chat leads (source "Agent") for the last 7, 30 or 90 days. You mark each lead's outcome as Won, Lost or Unreachable, and the CSV export carries source, status and outcome, so extra sales are a count in a spreadsheet. The dashboard shows total leads, leads this week and leads over time, and Settings shows how many chat conversations your plan has used.
+
+  **Limits:** the dashboard does not calculate revenue, profit or ROI, and it cannot know which leads would have reached you anyway. Sale values and the "extra" estimate come from you.
+</div>

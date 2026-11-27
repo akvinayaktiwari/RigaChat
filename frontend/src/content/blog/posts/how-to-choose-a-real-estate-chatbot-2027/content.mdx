@@ -1,0 +1,115 @@
+{/*
+  Buyer's checklist for 2027. Deliberately does not repeat
+  real-estate-chatbot-guide (what a chatbot should do) or
+  real-estate-chatbot-lead-qualification-questions (what it should ask the
+  buyer); this post is about evaluating and buying one, and links both.
+  No vendor is named. No prices, accuracy rates or response times quoted.
+
+  Sources read on 2026-11-28:
+  - European Commission, AI Act page
+    (digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai): the
+    Act "became applicable on 2 August 2026"; "The transparency rules of the
+    AI Act will come into effect in August 2026"; with chatbots "humans should
+    be made aware that they are interacting with a machine". The page does not
+    say whether the AI Omnibus changed the transparency date, so the post
+    points readers to it rather than stating more. Article 50(1) of Regulation
+    (EU) 2024/1689 on EUR-Lex was read for the wording of the duty.
+  - Meta, WhatsApp Business Platform pricing
+    (developers.facebook.com/docs/whatsapp/pricing): per-message pricing,
+    24-hour window, templates outside it, service messages charged past 1,000
+    free per number per month from 1 October 2026.
+
+  Product claims: answers from the crawled website (up to 50 pages,
+  backend/src/services/crawler-service.ts MAX_PAGES) and the knowledge base,
+  and says when it does not know (chat-service.ts system prompt); lead fields
+  name, phone, email, property interest, budget range
+  (content/industries/real-estate.ts); transcript on the lead; CSV export
+  (LeadsPage.tsx); REST API (/docs/api-reference/); archive and erase
+  (DELETE /api/leads); 14-day free trial with no card (lib/pricing-copy.ts);
+  English. No claim about an on-screen AI disclosure: not confirmed in widget code.
+*/}
+
+To choose a real estate chatbot in 2027, test it on your own listings before you sign: check where its answers come from, what it says when it does not know, what a lead looks like when it reaches your team, what follow-up costs per lead, and whether you can take your data with you. Features lists matter less than one honest week of trial enquiries.
+
+This is a buying checklist, not an explainer. If you are still deciding what a chatbot should do for an agency, start with the [real estate chatbot guide](/blog/real-estate-chatbot-guide/). If you are writing the questions it asks buyers, see [real estate chatbot lead qualification questions](/blog/real-estate-chatbot-lead-qualification-questions/).
+
+## What has changed for chatbot buyers in 2027?
+
+Three things that were optional or cheap a year ago now need checking:
+
+1. **Telling people they are talking to AI.** The European Commission says the EU AI Act became applicable on 2 August 2026, and that with chatbots "humans should be made aware that they are interacting with a machine" ([European Commission](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)). If you sell to buyers in the EU, ask how the chatbot discloses that it is AI, and check the current rules with your adviser.
+2. **The cost of the follow-up.** Many real estate chatbots hand leads to WhatsApp. Meta charges per delivered message, and since 1 October 2026 it also charges for service messages past 1,000 free a month per business phone number ([Meta's pricing page](https://developers.facebook.com/docs/whatsapp/pricing)). A vendor's price no longer tells you the full cost per lead.
+3. **Buyers who already asked an AI.** Many buyers arrive having asked a general AI assistant about the area. Your chatbot has to be more specific and more accurate than that, which means answering from your listings, not from general knowledge.
+
+## What should be on the checklist?
+
+Ten checks, in the order that rules vendors out fastest:
+
+| # | Check | What a good answer looks like |
+| --- | --- | --- |
+| 1 | Where do answers come from? | Only your website and the documents you give it |
+| 2 | What happens when it does not know? | It says so and offers a person, every time |
+| 3 | Can you correct it? | You can add or edit an answer yourself, same day |
+| 4 | What does the lead record contain? | Contact details, property, budget, the full conversation |
+| 5 | Where do leads go? | One list your team already checks, or your CRM |
+| 6 | How does a person take over? | A clear handover with the transcript attached |
+| 7 | What does follow-up cost? | A per-lead estimate including messaging charges |
+| 8 | Does it say it is AI? | A disclosure you can see, where your market needs one |
+| 9 | Can you get your data out? | An export or API, and a way to delete a lead on request |
+| 10 | Which languages does it handle well? | The ones your buyers use, tested, not claimed |
+
+## How do you test where a chatbot's answers come from?
+
+Ask it things you know the answer to, and things you know are not on your site. A chatbot that answers a question about a listing's service charge when you never published one is guessing, and the guess becomes your agency's promise.
+
+Run five tests on a trial:
+
+- A detail from one listing page (bedrooms, floor area, parking).
+- A detail that appears nowhere on your site.
+- A price or availability question for a sold property.
+- A question about a neighbourhood you do not cover.
+- A request to negotiate ("Will they take 10% less?").
+
+The first should get your answer. The other four should get "I do not have that, I can pass you to an agent." [Why chatbots make things up](/blog/why-do-chatbots-make-things-up/) explains why the second and third are the ones that fail.
+
+## What should the lead look like when it reaches your team?
+
+Complete enough that an agent who has never seen the conversation can call the buyer well. Name and number are the start. The property they asked about, their budget if they gave it, and the full transcript are what make the first call specific.
+
+Ask the vendor to show you a real lead record from the trial, not a screenshot from their website. Then ask: where does it go next? A chatbot that emails leads to a shared inbox has moved the problem, not solved it.
+
+## Which questions should you ask a chatbot vendor?
+
+Ask these on the call, and ask for each answer to be shown in the product, not described:
+
+1. If a buyer asks something not in our content, what exactly does the chatbot say?
+2. How do we correct a wrong answer, and how long until the correction is live?
+3. Which fields are saved on a lead, and can we see the full conversation?
+4. How does a lead reach a person, and what happens out of hours?
+5. If follow-up runs on WhatsApp, whose account sends it, and who pays Meta's message charges?
+6. How does the chatbot tell visitors it is an AI?
+7. Can we export every lead, and delete one when a buyer asks?
+8. Which languages have you tested with real buyers?
+9. What happens to our data if we cancel?
+10. Can we run a free trial on our own website with no card?
+
+A vendor who answers these with a demo on your content is usually a safer buy than one with a longer feature page.
+
+## What should you not pay extra for in 2027?
+
+Features that sound good in a demo but do not change what happens to a lead:
+
+- Avatars, names and personalities for the bot.
+- "Sentiment analysis" nobody on your team will read.
+- Dozens of integrations when your leads go to one place.
+- Long automated drip sequences: on a per-message bill they cost money, and buyers mute them.
+
+Pay for accurate answers, a complete lead and a fast handover.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  The Vyostra AI [chat agent](/features/chatbot/) answers from up to 50 pages of your website plus the knowledge base you write, which you can edit at any time, and says it does not have the answer when the answer is not there. Each lead is saved with name, phone, email, property interest and budget range when the buyer gives them, and the full transcript, in one [lead list](/features/crm/) with chat, form and Meta lead ad leads. Leads export to CSV, developers can read them through the [REST API](/docs/api-reference/), and a lead can be erased on request. Every account starts with a 14-day free trial, no card needed.
+
+  **Limits:** it answers in English (other languages are untested), it does not import portal enquiries, it does not answer phone calls, and its WhatsApp follow-up starts for chat and Meta lead ad leads, not form leads.
+</div>

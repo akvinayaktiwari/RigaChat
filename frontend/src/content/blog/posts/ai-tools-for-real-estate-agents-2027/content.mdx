@@ -1,0 +1,116 @@
+{/*
+  Forward-looking global guide to categories of AI tool for agents in 2027.
+  No brands, no prices, no adoption or accuracy statistics: none were read at
+  a primary source. The US TCPA detail lives in
+  ai-assistant-for-real-estate-agents-us, which this post links.
+
+  Sources read on 2026-11-28:
+  - FCC Declaratory Ruling FCC 24-17, CG Docket 23-362, adopted 2 February
+    2024, released 8 February 2024 (docs.fcc.gov/public/attachments/FCC-24-17A1.pdf),
+    para. 2: the TCPA's restrictions on "artificial or prerecorded voice"
+    encompass current AI technologies that generate human voices, so such
+    calls need the prior express consent of the called party.
+  - Meta, WhatsApp Business Platform pricing
+    (developers.facebook.com/docs/whatsapp/pricing): per-message pricing;
+    templates outside the 24-hour window; service messages charged past 1,000
+    free per number per month from 1 October 2026.
+
+  - European Commission, AI Act page
+    (digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai):
+    applicable from 2 August 2026; chatbot users "should be made aware that
+    they are interacting with a machine".
+
+  Virtual staging: no rule quoted, because none was read at a regulator or
+  listing service; readers are told to check their own.
+
+  Product claims: chat agent answers from the website and knowledge base and
+  says when it does not know (chat-service.ts); lead list with next-action
+  dates, statuses and outcomes (lib/lead-display.ts); WhatsApp follow-up
+  journey for chat and Meta lead ad leads (content/industries/real-estate.ts);
+  voice agent runs in the web page, English-first, an add-on, no phone number
+  (pages/features/VoiceAgent.tsx). Vyostra AI does no listing copy, image
+  staging or document review, and the post says so.
+*/}
+
+The AI tools worth using for a real estate agent in 2027 are the ones that take repetitive work off your hands while a person keeps the decisions: replying to new enquiries, drafting listing copy, keeping follow-ups on schedule, answering basic questions by voice, preparing images and summarising documents. Each is useful within limits, and each fails in a predictable way.
+
+This guide sorts the tools by job, not by brand. Use it to decide which jobs to hand over next year and what to keep checking yourself.
+
+## Which kinds of AI tool are worth it for an agent in 2027?
+
+Six categories cover most of what is on offer. They differ a lot in how much a mistake costs you.
+
+| Category | Good at | Bad at | Cost of a mistake |
+| --- | --- | --- | --- |
+| Lead response | Instant replies at any hour, first questions | Anything not in the material you gave it | High: a wrong fact becomes your promise |
+| Listing copy | First drafts, variations, translations to check | Accuracy, local tone, what makes a home special | Medium: you read it before it goes out |
+| CRM follow-up | Remembering who is due, drafting the next message | Judging when a buyer has gone cold for good | Medium: too many messages lose the lead |
+| Voice | Answering spoken questions, taking details | Accents, names, numbers, anything emotional | High on outbound calls, where consent rules apply |
+| Image and staging | Decluttering, virtual furniture, sky and light fixes | Showing the home as it really is | High if a buyer feels misled at the viewing |
+| Document review | Summaries, finding clauses, checklists | Legal judgement and anything a court would read | High: it is not advice |
+
+## What is different about AI tools going into 2027?
+
+Less the tools than the rules and costs around them. Three things to plan for:
+
+1. **Disclosure.** The European Commission says the EU AI Act became applicable on 2 August 2026 and that people using a chatbot "should be made aware that they are interacting with a machine" ([European Commission](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)). If you have EU buyers, a tool that talks to them should say it is AI.
+2. **Messaging costs.** Automated follow-up on WhatsApp is now billed per message, including service replies past a free allowance (below).
+3. **Voice consent.** AI-generated voices on calls fall under existing consent rules in the US (below), and other countries have their own.
+
+## Is an AI lead response tool worth it?
+
+Yes, for most agents, because enquiries arrive when you are at a viewing or asleep. An AI that replies at once, answers from your listings and asks for a name and number keeps the buyer talking until a person is free.
+
+What it is bad at: anything you did not give it. A tool that answers a question about a property's service charge when you never published one is guessing. Choose one that says "I do not have that" and offers an agent. [How to choose a real estate chatbot in 2027](/blog/how-to-choose-a-real-estate-chatbot-2027/) has the tests to run before buying.
+
+## Should agents use AI to write listing descriptions?
+
+As a first draft, yes. As the final copy, no. A writing tool can turn your notes into a clean description, produce a short version for social posts and a longer one for your site, and suggest a headline.
+
+Where it goes wrong:
+
+- **Invented features.** It may add a "renovated kitchen" or "sea views" because similar listings had them. Check every claim against the property.
+- **Sameness.** Every listing ends up sounding alike. Add the detail only you saw on the visit.
+- **Rules.** Some markets regulate what a property advert must or must not say. The tool does not know your local rules; you do.
+
+## Can AI handle CRM follow-up?
+
+It can handle the remembering, which is where most follow-ups fail. A good setup puts a next-action date on every lead, lists who is overdue first, and sends or drafts the next message.
+
+What to watch in 2027 is the volume. On WhatsApp, Meta charges per delivered message and, since 1 October 2026, for service messages past 1,000 free a month per business number ([Meta's pricing page](https://developers.facebook.com/docs/whatsapp/pricing)). A follow-up tool that sends a message a day now costs money as well as patience. Plan a greeting, one follow-up and a handover to a person. [How to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/) covers the messages themselves.
+
+## Is an AI voice agent worth it for an agent?
+
+For answering, sometimes. For calling buyers, be careful. A voice agent that answers questions when a visitor taps a button on your website is low risk: the buyer started the conversation.
+
+Outbound calls are different. In the US, the FCC ruled in February 2024 that the TCPA's restrictions on "artificial or prerecorded voice" cover current AI technologies that generate human voices, so those calls need the prior express consent of the person called ([FCC 24-17](https://docs.fcc.gov/public/attachments/FCC-24-17A1.pdf)). [AI assistant for real estate agents in the US](/blog/ai-assistant-for-real-estate-agents-us/) covers what that means for texting too. Other countries have their own rules; check them before an AI calls anyone.
+
+Voice tools also struggle with what matters most in property: street names, unit numbers, prices said out loud. Test with your own listings and your own buyers' accents.
+
+## What about AI image editing and virtual staging?
+
+Useful for empty or dated rooms, risky when it changes what the buyer will see. Removing clutter or adding furniture to an empty room helps a buyer imagine the space. Hiding a crack, changing the view or making a room look bigger crosses into misleading.
+
+Before 2027 listings go live:
+
+- Label staged images as staged.
+- Keep an unedited photo of every room in the listing.
+- Check what your listing portal and local advertising rules say about edited images.
+
+## Can AI review property documents?
+
+It can summarise and search them, which saves time on long leases, reports and contracts. Ask it "where does this lease mention break clauses?" and it will usually find the place.
+
+It cannot tell you what a clause means for your client, and it can miss or misread wording. Treat its summary as a map of where to read, never as advice, and keep confidential client documents out of any tool whose data terms you have not read.
+
+## Which AI tool should an agent adopt first in 2027?
+
+The one that fixes the job you do worst today. For most small agencies that is lead response and follow-up, because those are the jobs that slip when you are busy, and a slipped lead is lost income. Listing copy and images save time; a missed enquiry costs a sale.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI covers two of the six categories. Its [chat agent](/features/chatbot/) replies to buyers on your website from your website content and knowledge base, says when it does not have an answer, and saves each buyer as a lead with the conversation attached. The [lead list](/features/crm/) puts a next-action date, a status and an outcome on every lead, with overdue leads first, and for chat and Meta lead ad leads a follow-up journey messages the buyer on WhatsApp, waits for a reply and hands over to your team. An on-page [voice agent](/features/voice-agent/) is available as an add-on: visitors speak to it in the browser, with no phone number.
+
+  **Limits:** it does not write listing copy, edit images or review documents, it does not answer or make phone calls, and the voice agent is English-first.
+</div>

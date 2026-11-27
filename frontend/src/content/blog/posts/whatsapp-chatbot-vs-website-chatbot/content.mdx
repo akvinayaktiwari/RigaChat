@@ -1,0 +1,109 @@
+{/*
+  Global category comparison. Names no competitor and quotes no price, rate,
+  adoption or conversion figure: none were read at a primary source.
+
+  Meta pages opened on 2026-11-28:
+  - send-messages: the 24-hour customer service window, templates outside it.
+  - getting-opt-in: the three opt-in requirements.
+  - pricing: Meta charges per delivered message, by category; service messages
+    became chargeable past a monthly allowance from 2026-10-01. No rate or
+    allowance is quoted here, because it changes; the post links the page.
+
+  Product claims, checked in code on 2026-11-28:
+  - Website chat agent answers from the site and knowledge base, says so when it
+    does not know, asks for details after a set number of messages
+    (pages/features/Chatbot.tsx).
+  - Website voice agent is in-browser, English-first, an add-on per account
+    (pages/features/VoiceAgent.tsx).
+  - WhatsApp lead alerts and the Monday report go through the client's own
+    Gupshup account (pages/features/WhatsApp.tsx).
+  - Follow-up journeys start for chat leads and Meta lead ad leads only
+    (backend services/lead-service.ts and meta-lead-service.ts are the only
+    callers of igniteJourneysForLead), wait for a reply, and stop on STOP /
+    unsubscribe / cancel (services/journey-reply-service.ts).
+  - NOT claimed: an AI chatbot that answers people who message the client's
+    WhatsApp number first. The agent turn runs only on the Meta direct
+    connection (services/meta-whatsapp-webhook-service.ts), not on Gupshup
+    (services/webhook-service.ts says so), and the direct connection is not
+    open to clients yet. The Limits line says this plainly.
+*/}
+
+A website chatbot answers people while they are on your site; a WhatsApp chatbot answers people in the WhatsApp app on their phone. The website one catches visitors who are reading about you right now. The WhatsApp one keeps a conversation going after they leave. Most businesses that get enquiries from both their site and their ads end up needing both, in that order.
+
+The question is not which channel is better. It is where your enquiries start, and who is allowed to send the first message.
+
+## How do a WhatsApp chatbot and a website chatbot differ?
+
+They differ in who starts the conversation, what rules apply and how long it lasts. A website chatbot talks to anonymous visitors on your own page with no platform rules about the first message. A WhatsApp chatbot talks to a known phone number, under Meta's rules.
+
+| | Website chatbot | WhatsApp chatbot |
+| --- | --- | --- |
+| Where the conversation happens | A chat window on your website | The WhatsApp app on the customer's phone |
+| Who you are talking to | An anonymous visitor, until they give details | A known phone number from the first message |
+| Who can send the first message | The visitor, or a greeting your widget shows | The customer, or you with an approved template if they opted in |
+| Rules on what you send | Your own | Meta's: a [24-hour customer service window](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages), templates outside it |
+| What it costs to run | The chatbot software | The software, plus Meta's [per-message charges](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) |
+| How long the conversation lasts | Until the visitor closes the tab | Days or weeks, in the same thread |
+| What it needs to set up | A script tag on your site | A WhatsApp Business API account through a provider |
+
+## When is a website chatbot the right choice?
+
+When people find you on your website and have questions before they are ready to talk. A visitor reading a product, service or property page has a question now. A chatbot that answers from your own content keeps them there, and asks for their details once they are interested enough to give them.
+
+A website chatbot suits you if:
+
+- Most enquiries begin on your site, from search or from ads that send people to a landing page.
+- Visitors ask the same factual questions: prices, locations, opening hours, what is included.
+- You want to know what someone asked before your team calls them.
+
+Its weakness is that the conversation ends when the tab closes. A visitor who leaves without giving a phone number or email is gone. [When a chatbot should ask for contact details](/blog/when-should-a-chatbot-ask-for-contact-details/) covers how to get the details before that happens.
+
+## When is a WhatsApp chatbot the right choice?
+
+When your customers already message businesses on WhatsApp, and the sale takes more than one conversation. WhatsApp keeps every message in one thread on the customer's phone, so a follow-up two days later lands where the first conversation was.
+
+A WhatsApp chatbot suits you if:
+
+- Customers already message your number, or your ads open a WhatsApp chat.
+- The sale needs follow-up over days: a viewing, a quote, a booking.
+- You collect leads from forms or ads and need to reach those people somewhere they will read.
+
+Its weakness is the rules. Under Meta's [opt-in policy](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in), a business must clearly tell a person they are opting in to messages and name the business that will send them. And once 24 hours pass since the customer's last message, "you can only send pre-approved template messages," in Meta's words. A WhatsApp chatbot cannot simply message anyone at any time.
+
+<Callout title="The rule that changes the design" tone="warning">
+  A WhatsApp chatbot can reply freely only while the customer service window is open. Anything it sends to start or restart a conversation must be a template Meta has approved. Plan those templates before launch, not after the first lead arrives.
+</Callout>
+
+## Should a business use both?
+
+Often, yes, because they do different jobs in the same sale. The website chatbot catches the visitor and gets their details; WhatsApp is where the follow-up happens after they leave.
+
+A common setup works in three steps:
+
+1. **On the website**, the chatbot answers the visitor's questions and asks for their name and phone number once they are interested, with a line saying you will contact them on WhatsApp.
+2. **On WhatsApp**, the first follow-up goes out as an approved template, because the visitor has not messaged you there yet.
+3. **When they reply**, the conversation is open for 24 hours, and a person or the chatbot can answer normally.
+
+If your enquiries come mostly from click-to-WhatsApp ads, the order flips: the conversation starts on WhatsApp and the website matters less.
+
+## What should you check before choosing?
+
+Start from your own enquiries, not from the tools. Answer these five questions:
+
+1. **Where did your last 20 enquiries start?** Count website, WhatsApp, ads, phone and email.
+2. **Do customers message you first, or do you message them?** If you message first, WhatsApp means templates and opt-in.
+3. **Do you have a WhatsApp Business API account?** The free Business app is built for a person typing on a phone and cannot run a chatbot; that needs the API, through a provider. [WhatsApp Business app vs API](/blog/whatsapp-business-app-vs-api/) explains the difference.
+4. **Who reads the conversation afterwards?** A chatbot that saves leads where nobody looks is the same as no chatbot.
+5. **What should happen when the chatbot does not know?** Both kinds should say so and hand over to a person, not guess.
+
+If most enquiries start on your site, begin with a website chatbot. [How to add a chatbot to your website](/blog/how-to-add-a-chatbot-to-your-website/) walks through it. Add WhatsApp follow-up once you are collecting phone numbers.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI is website-first. Its [chat agent](/features/chatbot/) sits on your site, answers only from your website and your knowledge base, says so when the answer is not there, and asks for the visitor's details after a number of messages you set. An optional [voice agent](/features/voice-agent/) does the same by voice in the browser.
+
+  On WhatsApp, Vyostra AI works through your own WhatsApp Business API account with Gupshup. [Lead alerts](/features/whatsapp/) send every new lead to your WhatsApp number as it arrives, and a follow-up journey can message new chat and Meta lead ad leads on WhatsApp, wait for a real reply, hand the lead to your team, and stop if the lead replies STOP.
+
+  **Limits:** Vyostra AI does not yet offer an AI chatbot that answers people who message your WhatsApp number first. Its WhatsApp side is alerts and follow-up journeys, and the chatbot that answers questions lives on your website.
+</div>

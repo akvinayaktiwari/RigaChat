@@ -1,0 +1,111 @@
+{/*
+  Forward-looking guide, so "2027" is in the title; the section "What is
+  different about website chatbots in 2027?" says what is specific to it.
+
+  Source read on 2026-11-28: Google Search Central, "AI features and your
+  website" (developers.google.com/search/docs/appearance/ai-features): AI Mode
+  gives "a comprehensive AI-powered response with links to supporting
+  websites", and "when people click from search results pages with AI
+  Overviews, these clicks are higher quality (meaning, users are more likely
+  to spend more time on the site)". No other figures are quoted.
+
+  Deliberately not repeated: greeting wording and bubble timing
+  (chatbot-greeting-message-examples), the pre-launch checklist
+  (how-to-test-a-chatbot-before-launch), contact-detail timing
+  (when-should-a-chatbot-ask-for-contact-details). Each gets one line and a link.
+
+  Product claims, checked in code: the web chat agent answers only from the
+  provided context and, when it lacks the answer, says "I don't have that
+  information right now. Would you like to speak with our team?"
+  (backend/src/services/chat-service.ts system prompt, rules 3, 4 and 6); it
+  is trained on the client's website and knowledge base (KnowledgeBasePage.tsx,
+  crawler-service.ts); the widget opens immediately, after 5 seconds, at 50%
+  scroll or on exit intent, and asks for contact details after a number of
+  messages the client sets, 1 to 10 (BotDetailPage.tsx); leads land in the CRM
+  inbox with the transcript. The website chat agent has no booking or other
+  action tools (chat-service.ts streams an answer only), which is the Limits
+  line. No EU AI Act or other regulation is cited: none was read at source.
+*/}
+
+A website chatbot is useful when it answers the specific question a visitor came with, from your own content, in a few sentences, and hands over to a person cleanly when it cannot. It is annoying when it interrupts, asks for details before helping, guesses, or traps people in loops. In 2027 the bar is higher, because visitors increasingly arrive already briefed by AI search.
+
+This guide covers what to get right, and what has changed.
+
+## What is different about website chatbots in 2027?
+
+Three things, and each changes what "useful" means.
+
+**Visitors arrive already informed.** AI answers in search engines now send people to websites after giving them the basics. Google describes AI Mode as giving "a comprehensive AI-powered response with links to supporting websites", and says that when people click from results pages with AI Overviews, "these clicks are higher quality (meaning, users are more likely to spend more time on the site)" ([Google Search Central](https://developers.google.com/search/docs/appearance/ai-features)). Those visitors do not need "What do you do?" answered. They come with the second question: the exact price of a plan, whether the two-bedroom is still available, whether you deliver to their area.
+
+**Chatbots are starting to act, not just answer.** Booking a call, scheduling a viewing, updating an order. Actions are useful when they work and costly when they misfire, so they need rules a plain Q&A bot never did.
+
+**Trust is the differentiator.** Every visitor has now seen an AI answer that sounded confident and was wrong. A chatbot that answers only from your own content, and says so when it cannot, is the one people keep using.
+
+## What should a website chatbot do in its first reply?
+
+Answer the question. The visitor typed something specific; the first reply should address it directly, in two to four sentences, with a link to the page that has the detail.
+
+What it should not do:
+
+- Repeat the visitor's question back to them before answering.
+- Open with a paragraph about your company.
+- Ask for their name or email before saying anything useful.
+- Offer a menu of five topics when the visitor already typed one.
+
+The greeting before the first question is a separate decision; [chatbot greeting message examples](/blog/chatbot-greeting-message-examples/) covers what to say and when the bubble should appear.
+
+## Should a chatbot answer only from your own content?
+
+Yes. A chatbot that falls back on general knowledge will eventually state a price, policy or availability that is not yours, and the visitor will hold you to it.
+
+Restricting it to your website and knowledge base means two jobs for you:
+
+1. **Make sure the content holds the answers.** If your site never states delivery areas, opening hours or what is included in a plan, the chatbot cannot either. Questions it fails on are a list of pages to write.
+2. **Tell it what to say when the answer is missing.** "I don't have that information. Would you like to speak with our team?" is better than a near miss.
+
+[Why chatbots make things up](/blog/why-do-chatbots-make-things-up/) explains where invented answers come from and the controls that stop them.
+
+## When should a chatbot take actions?
+
+When the outcome is clear, easy to undo, and confirmed by the visitor first. A simple rule set:
+
+| Action | Let the chatbot do it? | Condition |
+| --- | --- | --- |
+| Book a call or a viewing | Yes | Repeat the day, time and place back; visitor confirms |
+| Send a brochure or link | Yes | Only documents you have approved |
+| Collect contact details | Yes | After it has helped; see below |
+| Quote a price that varies | No | A person confirms; the chatbot can share published prices |
+| Take a payment, sign anything, make promises | No | Always a person |
+
+Two habits matter more than the list. Always confirm before acting ("Booking you for Thursday at 4 pm, is that right?"). And always tell the visitor what happens next, including who will contact them.
+
+## When should a chatbot hand over to a person?
+
+Whenever the visitor asks for one, and whenever the chatbot has failed twice on the same question. A chatbot that keeps rephrasing a non-answer is the most common reason people call chatbots annoying.
+
+A good handover says who will reply, on which channel and roughly when, and passes the conversation along so the visitor does not repeat themselves. The handover usually happens alongside asking for contact details; [when a chatbot should ask for contact details](/blog/when-should-a-chatbot-ask-for-contact-details/) covers that timing, so it is not repeated here.
+
+## What makes a chatbot annoying?
+
+Most complaints come down to the same short list:
+
+- **Popping up too soon**, before the visitor has read anything.
+- **Gating help behind a form.** Asking for an email before answering.
+- **Long answers.** A wall of text where two sentences and a link would do.
+- **Confident guesses.** Wrong prices, invented features, outdated offers.
+- **No way out.** No route to a person, or the same menu shown again.
+- **Pretending to be human.** Visitors who find out feel tricked; say it is an assistant.
+
+## How do you keep a chatbot useful after launch?
+
+Read the transcripts every week. They show what visitors actually ask, which is rarely what you guessed. Look for three things: questions it could not answer, conversations that stopped mid-way, and answers that were correct but unhelpful. Fix the content behind each, then test the same questions in new wording.
+
+Before launch, and after any big content change, run the checklist in [how to test a chatbot before launch](/blog/how-to-test-a-chatbot-before-launch/).
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI's [chat agent](/features/chatbot/) is trained on your website and a knowledge base you write, and is instructed to answer only from them. When the answer is not there, it says it does not have that information and offers to connect the visitor with your team. You choose when the widget appears (immediately, after five seconds, at half-page scroll or on exit intent) and after how many messages it asks for contact details. Every lead it captures lands in the [lead CRM](/features/crm/) with the chat transcript, so you can read what that visitor asked before you reply.
+
+  **Limits:** the website chat agent answers questions and captures leads; it does not book appointments, take payments or carry out other actions on the visitor's behalf. And it can only be as complete as the content you give it.
+</div>

@@ -1,0 +1,123 @@
+{/*
+  Global comparison for "ai agent vs chatbot". No figures: no adoption,
+  conversion or response-time study was checked at a primary source, so none
+  is quoted. Names no competitor. "2027" is in the title because the post is
+  a buying guide for a year in which "agent" has become a sales label; the
+  section "What changed going into 2027?" says what is specific to it,
+  qualitatively, with no market numbers.
+
+  Narrower than /blog/ai-sales-agent-what-it-can-and-cant-do/ (which covers
+  the limits of a sales agent) and links to it.
+
+  Product claims, checked 2026-11-28:
+  - Chat agent answers only from retrieved website and knowledge base
+    passages and says so when they hold no answer:
+    backend/src/services/chat-service.ts (system prompt rules 3, 4, 6).
+  - Asks for details after a set number of messages; lead saved with
+    transcript: chat-service.ts checkLeadTrigger, frontend/public/widget.js
+    (checkLeadTrigger, buildTranscript).
+  - New chat and Meta lead ad leads start a published journey:
+    services/journey-ignition-service.ts, called from lead-service.ts and
+    meta-lead-service.ts.
+  - Journeys send WhatsApp, wait for a reply (await_reply), nudge, and end
+    in a human_handoff step: lib/journey-templates/
+    real-estate-lead-qualification.ts, services/journey-executor-service.ts.
+  - WhatsApp replies composed from the same knowledge base, with a per-agent
+    scripted-only switch: services/agent-turn-service.ts. Only the Meta
+    Direct inbound path composes (meta-whatsapp-webhook-service.ts); the
+    Gupshup path (webhook-service.ts) resumes the journey with its scripted
+    line, so the post scopes the claim to a Meta-connected number.
+  - Handoff recorded on the lead's timeline with its reason:
+    journey-executor-service.ts handleHumanHandoff,
+    frontend/src/components/leads/LeadTimeline.tsx.
+  Booking is left out: appointment requests never move past "requested"
+  (journey-executor-service.ts comment), so no calendar booking is claimed.
+  Alert delivery is not promised: WhatsApp template sends were failing with
+  131042 (AEO-GEO-STATUS.md).
+*/}
+
+A chatbot is software that answers messages in a chat window, one reply at a time, and stops when the visitor leaves. An AI agent answers too, then acts on the conversation: it follows up on another channel, waits for a reply, records what happened and hands the lead to a person when it should. The difference is what happens after the chat closes.
+
+For a small business, that difference decides whether a lead captured at 11 pm is still warm at 9 am.
+
+## What is the difference between an AI agent and a chatbot?
+
+A chatbot responds; an agent responds and then takes the next step without being told. Everything else follows from that.
+
+| | Chatbot | AI agent |
+| --- | --- | --- |
+| What it does | Replies to the message in front of it | Replies, then acts: follows up, waits, hands over |
+| When it works | While the visitor is in the chat window | Before, during and after the conversation |
+| Channels | Usually one, often your website | Moves between them, such as website chat to WhatsApp |
+| Memory | The current conversation | The lead's history: what was said, sent and answered |
+| Ends with | An answer, or a form | An outcome: a reply, a handoff, or a recorded silence |
+| What goes wrong | It guesses an answer | It acts on a guess, which costs more |
+
+There are two older kinds of chatbot still on many sites. A **scripted bot** offers buttons and fixed paths. An **FAQ bot** matches the question to a stored answer. Neither writes its own replies. A modern AI chatbot writes replies from your content, which is a real improvement, but it is still a chatbot if it does nothing once the window closes.
+
+## What changed going into 2027?
+
+Two things: the word, and what buyers should expect behind it.
+
+**The word "agent" became a label.** Vendors now call nearly any chat product an agent, including scripted bots with a language model added to the greeting. The label tells you nothing. The behaviour after the conversation tells you everything.
+
+**The useful part of an agent moved after the chat.** Answering a website question well is now the minimum. What separates tools is whether they do the follow-up work small teams fall behind on:
+
+1. **Follow up** on the channel the lead actually reads, often a messaging app rather than email.
+2. **Wait for a real reply** and answer it from your content, instead of sending a fixed sequence regardless.
+3. **Nudge once** when the lead goes quiet, then stop.
+4. **Hand over** to a person with the conversation attached, and tell that person.
+5. **Record** each step on the lead, so you can see what the agent did and why it stopped.
+
+If a tool cannot show you those five steps on a real lead, treat "agent" as marketing.
+
+## What should an AI agent never do on its own?
+
+Anything that commits your business to something your content does not say. In practice:
+
+- **Negotiate.** Price, discounts and terms need a person with authority.
+- **Promise.** Availability, delivery dates or outcomes it was not given.
+- **Keep going after "can I speak to someone?"** That is the moment to hand over, not to answer one more time.
+- **Message someone who asked to stop.**
+
+An agent that acts on a wrong answer does more damage than a chatbot that gives one, because the mistake travels. That is why a good agent answers only from your own website and knowledge base, and says plainly when it does not know. [Why chatbots make things up](/blog/why-do-chatbots-make-things-up/) covers how that guard works.
+
+For a fuller list of what an agent should and should not be trusted with in sales, read [AI sales agent: what it can and can't do](/blog/ai-sales-agent-what-it-can-and-cant-do/).
+
+## Which one does a small business need?
+
+It depends on what happens to your leads today, not on the size of your business.
+
+| Your situation | What fits |
+| --- | --- |
+| Most questions come through your website, and someone replies to every lead the same day | A good AI chatbot |
+| Leads arrive at night or at weekends and are cold by the time anyone replies | An agent that follows up |
+| Leads come from ads as well as your website | An agent that starts follow-up for each source |
+| Every sale needs a long, judgement-heavy conversation | A chatbot to capture, then a person, fast |
+| You are not sure | Start with the chatbot, and watch how many leads go unanswered for a day |
+
+A chatbot is not the lesser choice. If your team already follows up quickly, an agent adds moving parts without adding much. The agent earns its place when the gap between capture and first reply is where you lose people. [How to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/) covers what that first follow-up should say, whoever sends it.
+
+## How do you tell them apart before you buy?
+
+Become a lead yourself. A demo shows the conversation; a test shows what happens after it.
+
+1. **Ask a question your site does not answer.** It should say it does not know and offer your team, not invent a reply.
+2. **Leave your details, then go quiet.** Note what arrives, on which channel, and when.
+3. **Reply to the follow-up with a real question.** Check that the answer comes from your content and is not just the next scripted line.
+4. **Ask for a person.** Check who on your team is told, how quickly, and whether they get the conversation or only a name.
+5. **Open the lead record.** You should be able to see each step the agent took, and why it stopped.
+
+<Callout title="The one question to ask a vendor" tone="neutral">
+  "Show me a lead your product followed up on, and where it handed that lead to a person." If the answer is a slide rather than a lead record, you are looking at a chatbot.
+</Callout>
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI's [chat agent](/features/chatbot/) answers on your website only from your pages and the knowledge base entries you add, and says so when the answer is not there. After a number of messages you set, it asks for the visitor's details and saves the lead in the [lead CRM](/features/crm/) with the transcript.
+
+  That is the chatbot half. The agent half starts when you publish a follow-up journey: a new chat or Meta lead ad lead gets a [WhatsApp](/features/whatsapp/) message, the journey waits for a real reply, nudges once if the lead goes quiet, and hands the lead to a person with a reason you write. On a WhatsApp number connected directly through Meta, the agent can write its reply to the lead from the same knowledge base, and a scripted-only switch returns it to your own written messages at any time. Each step, including the handoff, appears on the lead's timeline.
+
+  **Limits:** it does not negotiate, quote prices it was not given, or book into your calendar, and its voice agent runs on your web page rather than answering phone calls. Form leads do not start a journey, and WhatsApp messages outside the 24-hour window need approved templates.
+</div>
