@@ -26,3 +26,10 @@ export function getSesConfig(): SesConfig | null {
 
   return { fromAddress, contactNotificationAddress }
 }
+
+// Where "someone new signed up" emails go. Separate from
+// CONTACT_NOTIFICATION_EMAIL because that one is the shared support inbox and
+// this one is the founder's own. Unset means no signup emails -- never an error.
+export function getSignupNotificationAddress(): string | null {
+  return process.env.SIGNUP_NOTIFICATION_EMAIL || null
+}

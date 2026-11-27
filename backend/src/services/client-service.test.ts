@@ -34,6 +34,13 @@ vi.mock('../repositories/voice-repository.js', () => ({
   getVoiceAgentsByClient: (...a: unknown[]) => getVoiceAgentsByClient(...a),
 }))
 
+const sendEmail = vi.fn()
+const getSignupNotificationAddress = vi.fn()
+vi.mock('../repositories/email-repository.js', () => ({
+  sendEmail: (...a: unknown[]) => sendEmail(...a),
+  getSignupNotificationAddress: () => getSignupNotificationAddress(),
+}))
+
 const { upsertClient, ensureTrialSubscription, getAppBootstrap, updateNotificationPreferences, updateDefaultCountryCode, InvalidCountryCodeError } =
   await import('./client-service.js')
 
@@ -68,6 +75,9 @@ beforeEach(() => {
   updateClient.mockReset()
   createSubscription.mockReset()
   getByAccountId.mockReset()
+  sendEmail.mockReset()
+  getSignupNotificationAddress.mockReset()
+  getSignupNotificationAddress.mockReturnValue(null)
   // restoreAllMocks first: a spyOn spy persists across tests, so without this
   // the "no alarm on a successful retry" assertion sees console.error calls
   // made by the preceding tests rather than its own.
@@ -308,5 +318,62 @@ describe('updateDefaultCountryCode', () => {
   it.each(['+1', '0', '1234', 'us', '', '1 '])('refuses %j and writes nothing', async (code) => {
     await expect(updateDefaultCountryCode('c-1', code)).rejects.toBeInstanceOf(InvalidCountryCodeError)
     expect(updateClient).not.toHaveBeenCalled()
+  })
+})
+
+describe('signup notification email', () => {
+  const FOUNDER = 'founder@example.com'
+  const signUp = () =>
+    upsertClient({ clientId: CLIENT_ID, email: clientRecord.email, name: clientRecord.name, authProvider: 'email' })
+
+  beforeEach(() => {
+    getSignupNotificationAddress.mockReturnValue(FOUNDER)
+    createClient.mockResolvedValue(clientRecord)
+    createSubscription.mockResolvedValue({})
+  })
+
+  it('emails the founder once when a brand-new account is created', async () => {
+    getClientById.mockResolvedValue(null)
+
+    await signUp()
+
+    expect(sendEmail).toHaveBeenCalledTimes(1)
+    const sent = sendEmail.mock.calls[0][0] as { to: string; subject: string; textBody: string; replyTo: string }
+    expect(sent.to).toBe(FOUNDER)
+    expect(sent.subject).toContain(clientRecord.email)
+    expect(sent.textBody).toContain(clientRecord.name)
+    expect(sent.replyTo).toBe(clientRecord.email)
+  })
+
+  // Every login goes through upsertClient. Only the first may notify, or the
+  // inbox fills with the same people logging back in.
+  it('does not email when an existing account logs back in', async () => {
+    getClientById.mockResolvedValue(clientRecord)
+    updateClient.mockResolvedValue(clientRecord)
+
+    await signUp()
+
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('sends nothing when no notification address is configured', async () => {
+    getClientById.mockResolvedValue(null)
+    getSignupNotificationAddress.mockReturnValue(null)
+
+    await signUp()
+
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('still completes the signup when the email fails, and logs why', async () => {
+    getClientById.mockResolvedValue(null)
+    sendEmail.mockImplementation(() => {
+      throw new Error('SES rejected')
+    })
+
+    await expect(signUp()).resolves.toEqual(clientRecord)
+    const logged = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().join(' ')
+    expect(logged).toContain('[signup-notify]')
+    expect(logged).toContain('SES rejected')
   })
 })

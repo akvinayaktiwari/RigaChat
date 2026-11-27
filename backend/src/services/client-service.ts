@@ -1,6 +1,7 @@
 import { createClient, getClientById, updateClient } from '../repositories/client-repository.js'
 import { create as createSubscription, getByAccountId } from '../repositories/subscription-repository.js'
 import { TRIAL } from '../config/entitlements-config.js'
+import { getSignupNotificationAddress, sendEmail } from '../repositories/email-repository.js'
 import { countBotsForClient } from '../repositories/bot-repository.js'
 import { listPagesForClient } from '../repositories/meta-lead-repository.js'
 import { getFormsByClientId } from '../repositories/form-repository.js'
@@ -60,6 +61,7 @@ export async function upsertClient(input: UpsertClientInput): Promise<ClientReco
     })
 
     await createTrialSubscription(input.clientId)
+    await notifyNewSignup(client)
 
     return client
   } catch (error) {
@@ -67,6 +69,43 @@ export async function upsertClient(input: UpsertClientInput): Promise<ClientReco
       `Failed to upsert client ${input.clientId}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
+}
+
+// Emails the founder when a brand-new account is created. Runs only on the
+// create branch of upsertClient, so a returning user's login never sends one.
+// Awaited (a Lambda freezes un-awaited work) but never thrown: losing the
+// notification must not fail the signup it is about.
+async function notifyNewSignup(client: ClientRecord): Promise<void> {
+  const to = getSignupNotificationAddress()
+  if (!to) return
+
+  try {
+    await sendEmail({
+      to,
+      subject: `New Vyostra signup: ${client.email}`,
+      textBody: buildSignupEmailBody(client),
+      replyTo: client.email,
+    })
+  } catch (error) {
+    console.error(
+      `[signup-notify] could not email signup of client ${client.clientId}: ` +
+        `${error instanceof Error ? error.message : String(error)}`
+    )
+  }
+}
+
+function buildSignupEmailBody(client: ClientRecord): string {
+  return [
+    'Someone just created a Vyostra account.',
+    '',
+    `Name:      ${client.name}`,
+    `Email:     ${client.email}`,
+    `Signed in: ${client.authProvider === 'google' ? 'Google' : 'email + password'}`,
+    `When:      ${client.createdAt} (UTC)`,
+    `Client ID: ${client.clientId}`,
+    '',
+    `Their ${TRIAL.durationDays}-day free trial has started. Reply to this email to write to them directly.`,
+  ].join('\n')
 }
 
 // The one place a trial row's shape is defined. ensureTrialSubscription()

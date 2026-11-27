@@ -1,5 +1,5 @@
 import { SendEmailCommand } from '@aws-sdk/client-sesv2'
-import { getSesConfig, sesClient } from '../lib/ses.js'
+import { getSesConfig, getSignupNotificationAddress as readSignupAddress, sesClient } from '../lib/ses.js'
 
 export interface SendEmailInput {
   to: string
@@ -49,4 +49,8 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
 
 export function getContactNotificationAddress(): string | null {
   return getSesConfig()?.contactNotificationAddress ?? null
+}
+
+export function getSignupNotificationAddress(): string | null {
+  return readSignupAddress()
 }
