@@ -1,0 +1,126 @@
+{/*
+  Global how-to for "ai voice agent script". No figures: no study of call
+  length, drop-off or question count was checked at a primary source, so the
+  advice is stated as advice. The businesses in the examples (Harbour Homes,
+  BrightFix Plumbing) are invented and say so.
+
+  The advice matches what a Vyostra AI user can actually set
+  (pages/NewVoiceAgentPage.tsx, pages/VoiceAgentDetailPage.tsx,
+  backend/src/lib/voice-instructions.ts):
+  - a Greeting Message, and an optional System Prompt of up to 1,000
+    characters on the agent's settings page. Both examples are under 1,000.
+  - a custom system prompt REPLACES the default instructions, and the default
+    is where the greeting is used ("Start the call by greeting the caller
+    with..."). So the post tells readers to put the opening line in their own
+    prompt.
+  - "Keep responses concise ... 2-3 sentences max" is appended to every
+    agent's instructions.
+  - facts come from a search_knowledge_base tool (voice-relay/session.ts), so
+    the post says to keep facts in the knowledge base, not the prompt.
+  - a browser session records no lead and its handoff alerts nobody
+    (voice-relay/relay.ts, session.ts withIdentity), so the closings point
+    visitors to a form, chat or phone number instead of collecting details,
+    and the limits say so. Phone answering is not live.
+*/}
+
+An AI voice agent script is the set of lines and instructions that decide what the agent says: how it opens, which questions it asks, and how it closes. For voice, write it for the ear: one short opening sentence, two or three qualifying questions asked one at a time after the person is helped, and a closing that gives one clear next step.
+
+Below are the rules for each part, then two complete example scripts you can adapt.
+
+## Why is a voice script different from a chatbot script?
+
+Because people cannot skim speech. In a chat window a visitor can glance past a long greeting or a list of options. On a voice call they have to sit through every word before they can speak.
+
+Three things follow:
+
+- **Shorter beats complete.** One idea per sentence, two or three sentences per turn.
+- **No lists read aloud.** "We have one, two, three and four bedroom homes in five areas" is hard to hold in your head. Ask what they want instead.
+- **Numbers need care.** Say prices and times the way a person would ("about four hundred thousand"), and keep account numbers and long codes out of speech entirely.
+
+If you have already written a [chatbot greeting](/blog/chatbot-greeting-message-examples/), start from it, then cut it roughly in half.
+
+## How do you write the opening line?
+
+Say who the agent is and invite the question, in one sentence. The person has usually come with something to ask; the opening should get out of their way.
+
+| Weak opening | Better opening |
+| --- | --- |
+| "Welcome to Harbour Homes, the region's trusted property partner since 2004. I can help with buying, selling, renting, valuations and more. How may I assist you today?" | "Hi, this is the Harbour Homes assistant. What are you looking for?" |
+| "Hello! I am an AI. Please ask me anything." | "Hi, you're talking to BrightFix's AI assistant. What's going on with your plumbing?" |
+| "Before we begin, can I take your name and number?" | "Hi, I can answer questions about our homes for sale. What would you like to know?" |
+
+Saying it is an AI assistant up front is good practice: people adjust how they speak, and nobody feels misled later.
+
+## Which qualification questions should a voice agent ask?
+
+Two or three, chosen because the answer changes what your team does next. Ask them after the person's own question has been answered, and one per turn.
+
+Good qualification questions for voice are short and easy to answer out loud:
+
+1. **What** they want: "Are you looking to buy or rent?"
+2. **When**: "When are you hoping to move?"
+3. **How much** (only if it changes the answer): "Do you have a budget range in mind?"
+
+Leave out anything that needs spelling, like email addresses, and anything a form does better. [Chatbot lead qualification questions](/blog/chatbot-lead-qualification-questions/) covers how to choose them; for property, see the [real estate list](/blog/real-estate-chatbot-lead-qualification-questions/).
+
+## How should the agent close?
+
+With one next step, said plainly, and a short goodbye. The next step must be something that will really happen. If nothing alerts your team, the agent should not say "someone will call you back".
+
+Good closings point to a place the person can act right now:
+
+- "You can book a viewing with the form on this page. Anything else I can help with?"
+- "If you'd like a person, our number is on this page and the office is open until six."
+- "The quickest way to get a quote is the 'Get a quote' button below. Thanks for calling."
+
+## Should you write the script word for word?
+
+Only the opening line and any sentence you are required to say. For everything else, write instructions: what to ask, in what order, what never to promise, and when to hand over. The agent words its own replies, so a rule like "never quote a price that is not in the knowledge base" covers hundreds of conversations a transcript never anticipated.
+
+Keep facts (prices, addresses, opening hours) in the agent's knowledge base, not in the instructions. The agent looks them up when asked, and you update one place when they change.
+
+## Example script: real estate
+
+For an invented agency, Harbour Homes. Written as the instructions you would give the agent.
+
+<Callout title="Harbour Homes voice agent instructions" tone="neutral">
+  You are the Harbour Homes assistant, an AI voice agent on our website. Start by saying: "Hi, this is the Harbour Homes assistant. What are you looking for?"
+
+  Answer questions about our listed homes using only the knowledge base. If a price, availability or detail is not there, say you don't have it and suggest the viewing form on this page.
+
+  After you have answered their first question, ask one at a time: are they buying or renting, which area, and when they hope to move. Do not ask for a phone number or email.
+
+  Never promise a price, a discount or that a home is still available. Never give legal or mortgage advice.
+
+  If they want a viewing or a person, tell them to use the "Book a viewing" form on this page or call the office number shown there. Then say goodbye.
+</Callout>
+
+## Example script: a home services business
+
+For an invented plumbing company, BrightFix Plumbing.
+
+<Callout title="BrightFix Plumbing voice agent instructions" tone="neutral">
+  You are BrightFix's AI assistant on our website. Start by saying: "Hi, you're talking to BrightFix's AI assistant. What's going on with your plumbing?"
+
+  Answer from the knowledge base only: services, areas we cover, call-out hours and how pricing works. If something is not there, say so.
+
+  If they describe a leak, flooding or a gas smell, tell them first to turn off the water or leave the building, then to call our emergency number on this page. Do not troubleshoot it.
+
+  For other jobs, ask one at a time: what the problem is, and whether it is urgent or can wait a few days. Then point them to the "Get a quote" form.
+
+  Never give a fixed price for a job. Keep every answer short.
+</Callout>
+
+Both examples fit within a 1,000-character instruction box, and both put the opening line inside the instructions rather than relying on a separate greeting.
+
+## How do you test a voice script?
+
+Talk to it, out loud, the way your customers would. Ask the same question three different ways, interrupt it mid-sentence, give a vague answer, and ask for something it does not know. Listen for long replies, lists read aloud and anything it promises. [How to test a chatbot before launch](/blog/how-to-test-a-chatbot-before-launch/) has a fuller checklist that applies to voice too.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  In Vyostra AI's [voice agent](/features/voice-agent/) you set a greeting message when you create the agent, and on its settings page you can add your own instructions (the System Prompt, up to 1,000 characters). Your instructions replace the default ones, and the default is where the greeting is used, so if you write your own, put the opening line in them, as both examples do. Every agent is told to keep replies to two or three sentences, and it looks up facts in its knowledge base: your website content and the entries you add. You also choose its voice and a maximum session length of 5, 10 or 15 minutes.
+
+  **Limits:** the voice agent runs on your website only; it does not answer phone calls. It is English-first. On the website it does not save the visitor's details or the conversation to your lead list, and asking for a person does not alert your team, which is why the example closings send people to a form or a phone number. To capture contact details, use the [chat agent](/features/chatbot/) or a lead form.
+</div>
