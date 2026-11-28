@@ -1,0 +1,111 @@
+{/*
+  Global how-to for "chatbot to human handoff". Narrower than
+  /blog/chatbot-vs-live-chat/ (which compares the two tools and introduces
+  live vs lead handoff): this post is the triggers, the payload and the
+  customer-facing message, and links back there. No figures: no study on
+  handoff rates or wait times was checked at a primary source.
+
+  Product claims, checked in backend/src on 2026-11-28:
+  - Web chat says "I don't have that information right now. Would you like
+    to speak with our team?" when its passages hold no answer:
+    services/chat-service.ts. A "yes" does not open the contact form; the
+    form appears once the visitor reaches the message count set for the
+    agent: chat-service.ts checkLeadTrigger, frontend/public/widget.js
+    checkLeadTrigger.
+  - Lead saved with transcript: widget.js buildTranscript.
+  - No live takeover of the web chat window exists (same finding as
+    chatbot-vs-live-chat).
+  - Journeys have a human_handoff step with an author-written reason
+    (types/index.ts HumanHandoffStep; frontend components/journey/
+    PlanBuilder.tsx "Hand to a human"). It is terminal: the journey stops.
+    The handoff is written to the lead's timeline FIRST, then an alert is
+    attempted: services/journey-executor-service.ts handleHumanHandoff;
+    frontend components/leads/LeadTimeline.tsx ("Handed to a human: reason").
+  - The alert is a WhatsApp template to the client's own notification number
+    carrying name, phone, reason and, in the richer templates, recent
+    messages; a failed alert does not undo the handoff:
+    services/notification-service.ts sendHandoffAlert.
+  - No per-lead "pause the AI" exists. After a handoff, an inbound WhatsApp
+    message on a Meta-connected number still reaches runAgentTurn, which
+    composes and sends when no journey is parked; only the per-agent
+    scripted-only switch stops it: services/meta-whatsapp-webhook-service.ts,
+    services/agent-turn-service.ts.
+  Alert delivery is described as attempted, not guaranteed: WhatsApp template
+  sends were failing with 131042 (AEO-GEO-STATUS.md). Phone-call transfer
+  (voice handoffNumber) is left out: no phone answering is live.
+*/}
+
+A chatbot to human handoff is the moment an automated conversation passes to a person on your team. It should happen when the customer asks for a person, when the chatbot cannot answer, when price or judgement is involved, or when the customer is unhappy. A good handoff passes the whole conversation, tells the customer what happens next, and stops the bot talking over the person.
+
+Most chatbot complaints are really handoff complaints: the customer wanted a person and could not reach one, or reached one who asked them to start again.
+
+## When should a chatbot hand a conversation to a person?
+
+On any of six triggers. Decide them before launch, because a chatbot with no handoff rule keeps answering.
+
+| Trigger | What it looks like | Why a person is needed |
+| --- | --- | --- |
+| Asked for a person | "Can I talk to someone?" | Ignoring a direct request is the fastest way to lose trust |
+| Cannot answer | The question is not in its content | Guessing is worse than handing over |
+| Money or terms | Discounts, exceptions, negotiation | Only someone with authority can agree |
+| Frustration | Repeated questions, short angry replies | A complaint handled by a script gets worse |
+| Ready to act | "How do I book?", "Can I see it Saturday?" | This is the most valuable moment in the conversation |
+| Gone quiet | No reply to follow-up after a nudge | A person's call can revive what another message cannot |
+
+The last one surprises people. A handoff is not only for conversations that go wrong. A lead that stops replying to automated follow-up should be handed to someone who can phone them, rather than left in a sequence that keeps sending.
+
+## Live handoff or lead handoff?
+
+It depends on whether someone can watch a chat window. In a live handoff a person joins the conversation straight away; in a lead handoff the chatbot takes contact details and a person follows up later.
+
+Live handoff suits teams with staffed hours. Lead handoff suits small teams who are on site, on calls or asleep when visitors arrive. Many businesses need both: live during the day, lead handoff outside it. [Chatbot vs live chat](/blog/chatbot-vs-live-chat/) compares the two set-ups in full.
+
+The worst option is a live handoff nobody staffs. "Connecting you to an agent" followed by silence is worse than an honest "our team will message you within the hour".
+
+## What should the person taking over receive?
+
+Everything they need to reply well without asking the customer anything twice:
+
+1. **Who.** Name and the contact details the customer gave.
+2. **Why.** The reason for the handoff in one line: "asked for a site visit", "unhappy about delivery", "question about payment terms".
+3. **The conversation.** The full transcript, not a summary alone. Summaries drop the detail the customer cares about.
+4. **Where they came from.** The page, ad or form that started it.
+5. **What was promised.** Anything the chatbot told them to expect, such as "someone will call you today".
+
+If the first thing your team says is "how can I help?", the handoff failed, whatever the software says.
+
+## What should the customer be told?
+
+What happens next, in plain words. Three things:
+
+- **That a person will take over.** Not "please hold".
+- **When,** honestly. "Within an hour during office hours" is better than "shortly" if shortly is not true.
+- **Where.** In this chat, by phone, by WhatsApp or by email, so they know where to look.
+
+If nobody is available, say so and ask for the best way to reach them. A clear promise kept later beats a vague one broken now.
+
+<Callout title="Write the handoff message first" tone="neutral">
+  Before launch, write the one message your chatbot sends when it hands over, for working hours and for out of hours. If you cannot write a true version of it, your handoff process is not ready yet.
+</Callout>
+
+## How does a handoff go wrong?
+
+In a few predictable ways:
+
+- **The bot keeps talking.** It answers a follow-up question after a person has taken over and contradicts them. Once a person owns the conversation, automated replies should stop for that customer.
+- **Nobody is told.** The handoff is recorded in a dashboard nobody opens. The person who should act needs an alert where they actually look.
+- **No reason is given.** A list of handed-over leads with no reasons cannot be prioritised.
+- **The loop.** "Would you like to speak to our team?" followed by more chatbot answers, never a person.
+- **No owner.** Two people both assume the other is replying. [How to follow up with a chatbot lead](/blog/how-to-follow-up-with-a-chatbot-lead/) covers who replies and what they say first.
+
+Test all of these by becoming the customer: ask for a person, then time how long it takes and read what your team received.
+
+<div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+  ### How Vyostra AI handles it
+
+  Vyostra AI uses a lead handoff, not a live one. On your website, the [chat agent](/features/chatbot/) answers from your own content and, when it cannot, says so and offers your team. Once a visitor reaches the number of messages you set, it asks for their details and saves the lead in the [lead CRM](/features/crm/) with the full transcript.
+
+  In a follow-up journey on [WhatsApp](/features/whatsapp/), you can add a "Hand to a human" step with a reason you write, for example after a lead does not book following a nudge and a wait. When it runs, the journey stops messaging, the handoff and its reason are written to the lead's timeline, and Vyostra AI tries to alert your WhatsApp notification number with the lead's name, phone number and the reason. The handoff stays on the lead's record even if that alert cannot be delivered.
+
+  **Limits:** nobody on your team can type into the visitor's website chat window. A visitor who answers "yes" to speaking with your team is not shown the contact form straight away; it appears at the message count you set. After a handoff, the AI agent can still reply if that lead messages again on WhatsApp: there is no switch to silence it for one lead, only a scripted-only switch for the whole agent. Alerts need a working WhatsApp connection.
+</div>
